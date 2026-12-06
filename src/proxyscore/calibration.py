@@ -9,6 +9,7 @@ from typing import Any, Literal, cast
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 from scipy.optimize import brentq, minimize
 from scipy.special import expit
 from scipy.stats import norm
@@ -30,9 +31,9 @@ CalibrationMethod = Literal["logistic", "isotonic"]
 CALIBRATION_MODEL_VERSION = 1
 
 
-def _logit(values: np.ndarray) -> np.ndarray:
+def _logit(values: NDArray[Any]) -> NDArray[Any]:
     clipped = np.clip(values, 1e-12, 1 - 1e-12)
-    return cast(np.ndarray, np.log(clipped / (1 - clipped)))
+    return cast(NDArray[Any], np.log(clipped / (1 - clipped)))
 
 
 def _validate_probability(values: pd.Series, what: str) -> None:
@@ -59,14 +60,14 @@ def _paired_frame(score: Any, outcome: Any) -> pd.DataFrame:
     return frame.astype(float)
 
 
-def _fit_logistic(x: np.ndarray, y: np.ndarray) -> tuple[list[float], list[float]]:
+def _fit_logistic(x: NDArray[Any], y: NDArray[Any]) -> tuple[list[float], list[float]]:
     if np.unique(x).size == 1:
         prevalence = float(np.clip(y.mean(), 1e-12, 1 - 1e-12))
         return [float(_logit(np.array([prevalence]))[0]), 0.0], []
 
     design = np.column_stack([np.ones(len(x)), x])
 
-    def objective(parameters: np.ndarray) -> tuple[float, np.ndarray]:
+    def objective(parameters: NDArray[Any]) -> tuple[float, NDArray[Any]]:
         linear = design @ parameters
         probabilities = expit(linear)
         loss = float(np.logaddexp(0, linear).sum() - y @ linear)
@@ -80,7 +81,7 @@ def _fit_logistic(x: np.ndarray, y: np.ndarray) -> tuple[list[float], list[float
     return [float(value) for value in fitted.x], []
 
 
-def _fit_isotonic(x: np.ndarray, y: np.ndarray) -> tuple[list[float], list[float]]:
+def _fit_isotonic(x: NDArray[Any], y: NDArray[Any]) -> tuple[list[float], list[float]]:
     order = np.argsort(x, kind="stable")
     sorted_x, sorted_y = x[order], y[order]
     unique_x, starts, counts = np.unique(sorted_x, return_index=True, return_counts=True)
@@ -222,7 +223,9 @@ def fit_calibrator(
     )
 
 
-def _calibration_regression(probabilities: np.ndarray, outcome: np.ndarray) -> tuple[float, float]:
+def _calibration_regression(
+    probabilities: NDArray[Any], outcome: NDArray[Any]
+) -> tuple[float, float]:
     predictor = _logit(probabilities)
     if np.unique(predictor).size == 1:
         return float("nan"), float("nan")
@@ -230,7 +233,7 @@ def _calibration_regression(probabilities: np.ndarray, outcome: np.ndarray) -> t
     return parameters[0], parameters[1]
 
 
-def _calibration_in_the_large(probabilities: np.ndarray, outcome: np.ndarray) -> float:
+def _calibration_in_the_large(probabilities: NDArray[Any], outcome: NDArray[Any]) -> float:
     """Fit an intercept with logit predictions fixed as an offset."""
     offset = _logit(probabilities)
     observed = float(outcome.sum())

@@ -9,6 +9,7 @@ from typing import Any, Literal
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 from scipy.optimize import minimize
 from scipy.stats import chi2
 
@@ -76,8 +77,8 @@ class MeasurementInvarianceAssessment:
 class _GroupStats:
     label: Any
     n: int
-    mean: np.ndarray
-    covariance: np.ndarray
+    mean: NDArray[Any]
+    covariance: NDArray[Any]
     logdet_covariance: float
 
 
@@ -115,7 +116,7 @@ def _threshold(value: Any, name: str) -> float:
 
 def _factor_map(
     constructs: Mapping[str, tuple[str, ...]], selected: Sequence[str]
-) -> tuple[np.ndarray, list[int]]:
+) -> tuple[NDArray[Any], list[int]]:
     factor_for = {
         indicator: factor
         for factor, values in enumerate(constructs.values())
@@ -146,9 +147,9 @@ def _group_stats(frame: pd.DataFrame, group: pd.Series, groups: Sequence[Any]) -
 def _initial_values(
     level: Level,
     stats: Sequence[_GroupStats],
-    factor_indexes: np.ndarray,
+    factor_indexes: NDArray[Any],
     markers: Sequence[int],
-) -> np.ndarray:
+) -> NDArray[Any]:
     g = len(stats)
     k = len(markers)
     values: list[float] = []
@@ -195,23 +196,23 @@ def _initial_values(
 
 
 def _decode(
-    values: np.ndarray,
+    values: NDArray[Any],
     level: Level,
     group_count: int,
-    factor_indexes: np.ndarray,
+    factor_indexes: NDArray[Any],
     markers: Sequence[int],
 ) -> tuple[
-    list[np.ndarray],
-    list[np.ndarray],
-    list[np.ndarray],
-    list[np.ndarray],
-    list[np.ndarray],
+    list[NDArray[Any]],
+    list[NDArray[Any]],
+    list[NDArray[Any]],
+    list[NDArray[Any]],
+    list[NDArray[Any]],
 ]:
     p = len(factor_indexes)
     k = len(markers)
     cursor = 0
 
-    loading_sets: list[np.ndarray] = []
+    loading_sets: list[NDArray[Any]] = []
     for _ in range(1 if level != "configural" else group_count):
         loading = np.zeros((p, k))
         for indicator, factor in enumerate(factor_indexes):
@@ -223,19 +224,19 @@ def _decode(
         loading_sets.append(loading)
     loadings = loading_sets * group_count if len(loading_sets) == 1 else loading_sets
 
-    intercept_sets: list[np.ndarray] = []
+    intercept_sets: list[NDArray[Any]] = []
     for _ in range(1 if level in ("scalar", "strict") else group_count):
         intercept_sets.append(values[cursor : cursor + p])
         cursor += p
     intercepts = intercept_sets * group_count if len(intercept_sets) == 1 else intercept_sets
 
-    residual_sets: list[np.ndarray] = []
+    residual_sets: list[NDArray[Any]] = []
     for _ in range(1 if level == "strict" else group_count):
         residual_sets.append(np.exp(values[cursor : cursor + p]))
         cursor += p
     residuals = residual_sets * group_count if len(residual_sets) == 1 else residual_sets
 
-    factor_covariances: list[np.ndarray] = []
+    factor_covariances: list[NDArray[Any]] = []
     for _ in range(group_count):
         cholesky = np.zeros((k, k))
         for row in range(k):
@@ -246,7 +247,7 @@ def _decode(
                 cursor += 1
         factor_covariances.append(cholesky @ cholesky.T)
 
-    factor_means = [np.zeros(k)]
+    factor_means: list[NDArray[Any]] = [np.zeros(k)]
     if level in ("scalar", "strict"):
         for _ in range(1, group_count):
             factor_means.append(values[cursor : cursor + k])
@@ -263,12 +264,12 @@ def _fit_level(
     stats: Sequence[_GroupStats],
     constructs: Mapping[str, tuple[str, ...]],
     selected: Sequence[str],
-    factor_indexes: np.ndarray,
+    factor_indexes: NDArray[Any],
     markers: Sequence[int],
 ) -> _Fit:
     start = _initial_values(level, stats, factor_indexes, markers)
 
-    def objective(values: np.ndarray) -> float:
+    def objective(values: NDArray[Any]) -> float:
         try:
             loadings, intercepts, residuals, factor_covariances, factor_means = _decode(
                 values, level, len(stats), factor_indexes, markers

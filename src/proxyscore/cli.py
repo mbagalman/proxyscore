@@ -42,10 +42,10 @@ class CliInputError(ValueError):
 
 
 def _load_toml(path: str | Path) -> dict[str, Any]:
-    try:
+    if sys.version_info >= (3, 11):
         import tomllib
-    except ImportError:  # pragma: no cover - Python 3.10 only
-        import tomli as tomllib  # type: ignore[no-redef]
+    else:  # pragma: no cover - Python 3.10 only
+        import tomli as tomllib
 
     config_path = Path(path)
     try:

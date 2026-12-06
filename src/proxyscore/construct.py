@@ -33,6 +33,7 @@ from typing import Any, cast
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 
 from ._utils import as_indicator_frame
 
@@ -119,6 +120,7 @@ class CompositeScore:
             for c in self.columns_:
                 ref = self.fit_values_[c].dropna().sort_values().to_numpy()
                 vals = X[c].to_numpy()
+                pct: NDArray[np.float64]
                 if len(ref) == 0:
                     # no reference distribution was learned for this column;
                     # fabricating a neutral rank would be a silent number
