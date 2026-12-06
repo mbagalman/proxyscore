@@ -19,9 +19,6 @@ dependencies = [
     "scipy>=1.10",
     "tomli>=2.0; python_version < '3.11'",
 ]
-
-[project.scripts]
-proxyscore = "proxyscore.cli:cli"
 keywords = [
     "proxy-score",
     "latent-construct",
@@ -47,6 +44,9 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Information Analysis",
     "Typing :: Typed",
 ]
+
+[project.scripts]
+proxyscore = "proxyscore.cli:cli"
 
 [project.urls]
 Homepage = "https://github.com/mbagalman/proxyscore"

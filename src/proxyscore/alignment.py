@@ -328,7 +328,11 @@ def align_delayed_outcomes(
     ).set_index("_observation_id")
 
     selected_value = obs["_observation_id"].map(selected["_candidate_value"])
-    selected_time = obs["_observation_id"].map(selected["_candidate_time"])
+    # reindex rather than map: pandas 3 map() casts an empty datetime lookup to float.
+    selected_time = pd.Series(
+        selected["_candidate_time"].reindex(obs["_observation_id"]).to_numpy(),
+        index=obs.index,
+    )
     matched = selected_time.notna()
     mature = obs["_window_end"] <= as_of_stamp
     censored = ~matched & ~mature

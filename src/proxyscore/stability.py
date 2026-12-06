@@ -159,7 +159,7 @@ def check_stability(
             table,
             notes,
         )
-    worst_row = powered.loc[powered["psi"].idxmax()]
+    worst_row = powered.loc[cast(int, powered["psi"].idxmax())]
     max_psi = float(cast(float, worst_row["psi"]))
     if max_psi >= t.psi_unstable:
         status = Status.FAIL
