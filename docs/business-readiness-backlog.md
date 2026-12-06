@@ -7,7 +7,8 @@ validate it against a delayed outcome, check leakage and stability, and inspect 
 across segments.
 
 Priorities reflect operational risk: **P0** closes gaps that commonly prevent real-world use,
-**P1** makes repeated use and governance practical, and **P2** broadens statistical depth.
+**P1** makes repeated use and governance practical, **P2** broadens statistical depth, and **P3**
+covers smaller usability and performance improvements.
 
 ## Already working
 
@@ -412,6 +413,69 @@ each horizon, and separate optional IPCW Brier scores for supplied survival prob
 implementation lazily uses the optional `scikit-survival` dependency, preserves strict row
 alignment, reports case/control and censoring counts, rejects unsupported follow-up horizons and
 sparse samples before estimation, and documents assumptions plus unsupported survival designs.
+
+## P3: usability and performance
+
+### BR-015: Declared indicator orientation for reliability diagnostics - Not started
+
+**Problem:** `cronbach_alpha` and the item-rest correlations in `indicator_summary` assume every
+indicator moves in the same direction as the construct. A reverse-oriented indicator, such as
+support tickets in a customer-health score, must be flipped by hand first; otherwise alpha is
+understated and its item-rest correlation comes out negative. `ProxyAudit` runs the indicator
+check on raw indicators, so auditing a `CompositeScore` that already handles reverse orientation
+with negative weights still reports the understated values. The check's notes tell users to flip
+such indicators, but the library gives them no way to declare that once and have it applied.
+`PCAScore` does not help here: it aligns the sign of the whole component, not of individual
+indicators.
+
+**Deliverable:** Let callers declare indicator orientation once and have reliability diagnostics
+apply it, with any data-driven detection limited to suggestions.
+
+**Acceptance criteria**
+
+- `cronbach_alpha`, `indicator_summary`, `check_indicators`, and `ProxyAudit` accept an explicit
+  orientation, either as a set of reverse-oriented columns or as signs taken from a fitted
+  `CompositeScore`'s weights.
+- Summaries, Markdown, and HTML reports state which indicators were reversed.
+- With declared orientation, alpha and item-rest correlations on a synthetic construct with
+  reverse-oriented items match the values computed on manually flipped data.
+- An optional diagnostic lists indicators that appear reverse-oriented (negative item-rest
+  correlation) as suggestions, without changing the reported alpha.
+- Behavior without a declared orientation is unchanged, including the existing note about
+  negative item-rest correlations.
+
+**Statistical caution:** orientation must not be chosen from the same data used to report
+reliability. Picking signs to maximize agreement and then reporting that agreement inflates
+alpha. For formative constructs a negative item-rest correlation is not a defect at all, so
+automatic flipping would hide a modeling decision rather than correct an error.
+
+**Dependencies:** Existing `CompositeScore` weights and indicator diagnostics.
+
+**Non-goal:** Automatically re-orienting indicators by default.
+
+### BR-016: Vectorized redundant-pair detection - Not started
+
+**Problem:** `redundant_pairs` walks the upper triangle of the indicator correlation matrix with
+nested Python loops and a `.loc` lookup per pair. That is negligible for the dozens of indicators
+typical of a business score but scales quadratically in interpreted Python, which becomes
+noticeable with hundreds or thousands of indicators, such as wide feature tables screened before
+score construction.
+
+**Deliverable:** Select qualifying pairs with a vectorized upper-triangle mask on the correlation
+matrix.
+
+**Acceptance criteria**
+
+- Output is identical to the current implementation: same columns, pair order, and values,
+  including the inclusive `>=` threshold and the handling of NaN correlations from constant
+  indicators.
+- Tests compare old and new results on random, collinear, constant-column, and missing-data
+  inputs.
+- A wide-input benchmark (for example, 1,000 indicators) documents the speedup.
+
+**Dependencies:** None.
+
+**Non-goal:** Changing the correlation method or the redundancy threshold semantics.
 
 ## Suggested release sequence
 

@@ -240,11 +240,13 @@ For **reflective** constructs (and multi-construct models), two classic checks:
   similar ones), ideally with a bootstrap confidence interval — if it contains 1.0, the
   constructs aren't distinct.
 
-> 🚧 **On the roadmap:** AVE and HTMT for multi-construct setups are planned but not yet in the
-> library. Today, if you maintain several related scores (health, engagement, risk) and want to
-> prove they measure different things, you'd compute HTMT with a dedicated SEM/PLS tool. This is
-> high on the list precisely because "are my five scores actually five things?" is a question
-> every mature scoring program eventually faces.
+> 🔧 **In proxyscore:** `assess_construct_validity` reports exploratory AVE for each named
+> reflective construct and HTMT+ (HTMT on absolute correlations) for each construct pair, with
+> bootstrap confidence intervals and polarity safeguards. It answers "are my five scores actually
+> five things?" as a reproducible screen. See [Multi-construct validity](construct-validity.md).
+>
+> 🧭 **Use a specialized tool:** for a full confirmatory model (cross-loadings, method factors,
+> hierarchical constructs), use a dedicated SEM/PLS package.
 
 ### 4c. Criterion validity — the keystone
 
@@ -308,9 +310,11 @@ A score can be valid *on average* and still be broken *within a group*. Two dist
 > so a score that works in one segment and fails in another is caught rather than averaged away.
 > Segments too small to assess are flagged, not silently dropped.
 >
-> 🚧 **On the roadmap:** full measurement-invariance testing (configural→strict) is planned. The
-> current segment check is a pragmatic stand-in that catches the failures that matter operationally
-> (level gaps, validity divergence) without the full SEM apparatus.
+> For declared reflective constructs, `assess_measurement_invariance` runs the full
+> configural→metric→scalar→strict ladder of multigroup CFA models, reporting CFI, RMSEA, and SRMR
+> and their changes at each level. The ladder is prerequisite-gated, so a failed level is never
+> revived by a later one. The segment check stays the lightweight, always-on screen; invariance
+> testing is the deeper follow-up. See [Measurement invariance](measurement-invariance.md).
 
 ---
 
@@ -490,6 +494,4 @@ be located by DOI search even where no stable open link exists.
 
 *This guide describes the full proxy-metric lifecycle; `proxyscore` implements a growing portion
 of it. For what the library does today, see the [README](../README.md) and the
-[Getting started guide](getting-started.md); for what's planned, see the roadmap in the README.
-The ambition is for the tool to take on more of this terrain — convergent/discriminant validity,
-measurement invariance, and loading-drift monitoring among them — over successive releases.*
+[Getting started guide](getting-started.md); for what's planned, see the roadmap in the README.*

@@ -388,9 +388,30 @@ tool does — see **[A practitioner's guide to proxy metrics](docs/proxy-metrics
 
 ## Roadmap
 
-- Measurement invariance testing across segments
-- Eigenvector/loading drift for PCA-based scores
-- Survival-style validation for right-censored time-to-event outcomes
+**Built since 0.1.0, not yet released.** Backlog items BR-001 through BR-014 in the
+[business-readiness backlog](docs/business-readiness-backlog.md) are complete on `main` and
+listed under *Unreleased* in the [CHANGELOG](CHANGELOG.md):
+
+- Point-in-time alignment of score snapshots with delayed outcomes
+- Operating-threshold and action analysis
+- Standalone HTML reports, score-version comparison, and repeatable batch monitoring
+- The `proxyscore` command-line interface
+- Probability calibration, governance manifests, and multi-outcome validation
+- Business recipes and data adapters
+- Multi-construct validity (AVE and HTMT+), measurement invariance across segments, PCA
+  loading-drift monitoring, and survival-style validation
+
+**Next**
+
+- First PyPI release, packaging the work above
+- pandas 4 readiness: pandas 4 drops lowercase day units in duration strings such as
+  `horizon="10d"`, so examples and docs move to `"10D"`
+
+**Also on the backlog**
+
+- BR-015: declared indicator orientation for reliability diagnostics, so reverse-oriented
+  indicators no longer have to be flipped by hand before `cronbach_alpha`
+- BR-016: vectorized redundant-pair detection for very wide indicator sets
 
 Contributions and issue reports are welcome.
 
