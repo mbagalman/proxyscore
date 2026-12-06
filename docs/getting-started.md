@@ -515,8 +515,7 @@ copy-pasteable document.
   section (how it differs from SEM packages and ML-observability tools), and the validation
   philosophy in brief.
 - **[CHANGELOG](../CHANGELOG.md)** — what's in each release.
-- **Roadmap** (in the README) — convergent/discriminant validity (AVE, HTMT), measurement
-  invariance testing, loading-drift monitoring, and more.
+- **Roadmap** (in the README) — what has been built since 0.1.0 and what comes next.
 
 Found a rough edge or have a construct the tool handles awkwardly? Issues and contributions are
 welcome.
