@@ -6,6 +6,7 @@ from typing import Any, cast
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 from scipy import stats
 
 
@@ -182,7 +183,7 @@ def zscore(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def auc_score(score: np.ndarray, outcome: np.ndarray) -> float:
+def auc_score(score: NDArray[Any], outcome: NDArray[Any]) -> float:
     """ROC AUC via the rank (Mann-Whitney) formulation. Handles ties.
 
     ``outcome`` must contain only 0s and 1s. Returns NaN when only one

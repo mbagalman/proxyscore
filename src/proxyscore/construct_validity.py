@@ -10,6 +10,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 
 from ._utils import as_indicator_frame, check_unique_index, ensure_count
 
@@ -116,7 +117,7 @@ def _normalize_constructs(
     return normalized
 
 
-def _one_factor_loadings(values: np.ndarray) -> np.ndarray:
+def _one_factor_loadings(values: NDArray[Any]) -> NDArray[Any]:
     correlation = np.corrcoef(values, rowvar=False)
     eigenvalues, eigenvectors = np.linalg.eigh(correlation)
     leading = int(np.argmax(eigenvalues))
@@ -128,12 +129,12 @@ def _one_factor_loadings(values: np.ndarray) -> np.ndarray:
 
 
 def _estimate(
-    values: np.ndarray,
+    values: NDArray[Any],
     constructs: Mapping[str, tuple[str, ...]],
     positions: Mapping[str, int],
-) -> tuple[dict[str, np.ndarray], dict[str, float], dict[tuple[str, str], float]]:
+) -> tuple[dict[str, NDArray[Any]], dict[str, float], dict[tuple[str, str], float]]:
     correlation = np.corrcoef(values, rowvar=False)
-    loading_values: dict[str, np.ndarray] = {}
+    loading_values: dict[str, NDArray[Any]] = {}
     ave_values: dict[str, float] = {}
     monotrait: dict[str, float] = {}
 
@@ -159,7 +160,7 @@ def _estimate(
 
 
 def _polarity_diagnostics(
-    values: np.ndarray,
+    values: NDArray[Any],
     constructs: Mapping[str, tuple[str, ...]],
     positions: Mapping[str, int],
     minimum: float,

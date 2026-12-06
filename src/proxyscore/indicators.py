@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from typing import cast
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 
 from ._utils import (
     aligned_series,
@@ -77,7 +78,7 @@ def vif(indicators: pd.DataFrame) -> pd.Series:
             out[c] = float("nan")
             continue
         y = X[c].to_numpy()
-        A = X.drop(columns=c).to_numpy()
+        A: NDArray[Any] = X.drop(columns=c).to_numpy()
         A = np.column_stack([np.ones(len(A)), A])
         coef, *_ = np.linalg.lstsq(A, y, rcond=None)
         resid = y - A @ coef

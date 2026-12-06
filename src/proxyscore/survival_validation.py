@@ -9,6 +9,7 @@ from typing import Any, Literal, Protocol, cast
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 
 from ._utils import aligned_series, as_series, check_unique_index, ensure_count, validate_score
 
@@ -18,27 +19,27 @@ RiskDirection = Literal["higher", "lower"]
 class _SurvivalMetrics(Protocol):
     def concordance_index_ipcw(
         self,
-        survival_train: np.ndarray,
-        survival_test: np.ndarray,
-        estimate: np.ndarray,
+        survival_train: NDArray[Any],
+        survival_test: NDArray[Any],
+        estimate: NDArray[Any],
         tau: float,
     ) -> tuple[float, int, int, int, int]: ...
 
     def cumulative_dynamic_auc(
         self,
-        survival_train: np.ndarray,
-        survival_test: np.ndarray,
-        estimate: np.ndarray,
-        times: np.ndarray,
-    ) -> tuple[np.ndarray, float]: ...
+        survival_train: NDArray[Any],
+        survival_test: NDArray[Any],
+        estimate: NDArray[Any],
+        times: NDArray[Any],
+    ) -> tuple[NDArray[Any], float]: ...
 
     def brier_score(
         self,
-        survival_train: np.ndarray,
-        survival_test: np.ndarray,
-        estimate: np.ndarray,
-        times: np.ndarray,
-    ) -> tuple[np.ndarray, np.ndarray]: ...
+        survival_train: NDArray[Any],
+        survival_test: NDArray[Any],
+        estimate: NDArray[Any],
+        times: NDArray[Any],
+    ) -> tuple[NDArray[Any], NDArray[Any]]: ...
 
 
 @dataclass
@@ -163,7 +164,7 @@ def _normalize_horizons(values: Sequence[float]) -> tuple[float, ...]:
     return tuple(sorted(normalized))
 
 
-def _survival_array(duration: pd.Series, event: pd.Series) -> np.ndarray:
+def _survival_array(duration: pd.Series, event: pd.Series) -> NDArray[Any]:
     values = np.empty(len(duration), dtype=[("event", "?"), ("time", "<f8")])
     values["event"] = event.to_numpy(dtype=bool)
     values["time"] = duration.to_numpy(dtype=float)

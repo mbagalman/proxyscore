@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 
 from ._utils import as_indicator_frame, check_unique_index, ensure_count
 from .construct import PCAScore
@@ -77,7 +79,7 @@ class PCALoadingDriftAssessment:
         return "\n".join(lines) + "\n"
 
 
-def _fit_component(values: np.ndarray) -> tuple[np.ndarray, float]:
+def _fit_component(values: NDArray[Any]) -> tuple[NDArray[Any], float]:
     means = values.mean(axis=0)
     standard_deviations = values.std(axis=0, ddof=0)
     safe_standard_deviations = np.where(standard_deviations == 0, 1.0, standard_deviations)
@@ -93,8 +95,8 @@ def _fit_component(values: np.ndarray) -> tuple[np.ndarray, float]:
 
 
 def _align(
-    baseline: np.ndarray, current: np.ndarray
-) -> tuple[np.ndarray, float]:
+    baseline: NDArray[Any], current: NDArray[Any]
+) -> tuple[NDArray[Any], float]:
     baseline_norm = float(np.linalg.norm(baseline))
     current_norm = float(np.linalg.norm(current))
     if baseline_norm == 0 or current_norm == 0:
@@ -169,7 +171,7 @@ def assess_pca_loading_drift(
     baseline_explained = float(baseline.explained_variance_ratio_)
     explained_delta = current_explained - baseline_explained
 
-    bootstrap_loadings: list[np.ndarray] = []
+    bootstrap_loadings: list[NDArray[Any]] = []
     bootstrap_cosines: list[float] = []
     bootstrap_max_deltas: list[float] = []
     bootstrap_explained_deltas: list[float] = []

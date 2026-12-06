@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 
 
 def make_customer_health(
@@ -59,7 +62,7 @@ def make_customer_health(
     if drift:
         latent = latent + drift * month_idx / max(n_months - 1, 1)
 
-    def noise(s: float) -> np.ndarray:
+    def noise(s: float) -> NDArray[Any]:
         return rng.normal(0, s, n)
 
     logins = np.clip(np.round(np.exp(1.5 + 0.6 * latent + noise(0.4))), 0, None)
