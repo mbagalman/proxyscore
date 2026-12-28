@@ -16,17 +16,24 @@ machine-readable JSON output, and optional Markdown and standalone HTML reports.
 ## Installation
 
 ```bash
-pip install proxyscore
+python -m pip install .
 proxyscore --help
 ```
 
-CSV works with the base installation. Parquet requires a pandas Parquet engine:
+Run these commands from the repository root. CSV works with the base installation.
+For Parquet support, install the optional extra.
 
 ```bash
-pip install "proxyscore[parquet]"
+python -m pip install ".[parquet]"
 ```
 
 ## Audit
+
+Generate the sample CSV using the same synthetic dataset as the Python walkthrough.
+
+```bash
+python -c "from proxyscore.datasets import make_customer_health; df = make_customer_health(n=3000, seed=7); df.rename(columns={'churned': 'churned_next_quarter', 'segment': 'plan_tier', 'month': 'snapshot_month'}).to_csv('customer-health.csv', index=False)"
+```
 
 ```bash
 proxyscore audit \

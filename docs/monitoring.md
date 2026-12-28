@@ -126,11 +126,15 @@ Each valid run evaluates:
 - **PCA loading drift:** for persisted `PCAScore` baselines, sign-aligned loading similarity,
   per-indicator loading changes, and explained-variance change with current-batch bootstrap
   uncertainty.
-- **Outcome performance:** oriented AUC or absolute Spearman once delayed outcomes mature.
+- **Outcome performance:** AUC or Spearman correlation once delayed outcomes mature. When
+  the baseline has performance data for the same outcome type, its score direction is held
+  fixed. A reversed relationship can produce an AUC below 0.5 or a negative oriented
+  correlation. Without a comparable baseline, the check uses the batch's own direction.
 
 Outcome performance compares with the baseline metric when one was captured. It is marked
-not-assessable when outcomes are absent, immature, constant, or underpowered. Missing outcome
-evidence does not fabricate a pass.
+not-assessable when outcomes are absent, immature, constant, or underpowered, or when the
+performance metric is undefined. For example, Spearman correlation is undefined when all
+rows with a matured outcome have the same score.
 
 ## Alert states and exit codes
 

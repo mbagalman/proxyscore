@@ -12,8 +12,10 @@ If you just want the API surface at a glance, the [README](../README.md) has ter
 reference snippets. This guide is the slower, narrative version that teaches *interpretation* —
 the part that actually trips people up.
 
-> **Prerequisites:** `pip install proxyscore` (Python ≥ 3.10; depends only on numpy, pandas,
-> scipy). No data of your own is needed — we use the built-in synthetic dataset throughout.
+> **Prerequisites**
+>
+> Use Python 3.10 or later and run `python -m pip install .` from the repository root.
+> The walkthrough uses the built-in synthetic dataset.
 
 ---
 
@@ -273,6 +275,8 @@ Two distinct questions live here:
 - **Score level** (`smd_vs_rest`, a standardized mean difference): every segment-versus-rest
   contrast uses the same `pooled_within_std`, calculated from variation inside segments only.
   Differences among the other segment means therefore cannot dilute a segment's alert.
+  If every segment has a constant score and the assessed segments have different scores,
+  the check warns about complete score separation. The SMD is undefined in that case.
   Enterprise accounts score higher (+0.41) and SMB lower (−0.34). That is *not* automatically
   bias — enterprise accounts
   may genuinely be healthier, and the `outcome_rate` column confirms it (enterprise churns at

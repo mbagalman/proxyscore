@@ -39,6 +39,15 @@ def test_audit_without_outcome_is_not_validated(df):
     assert report["downstream"].status is Status.SKIP
 
 
+def test_audit_with_missing_segment_labels_completes(df):
+    report = run_audit(df, segments=[None] * len(df))
+
+    assert report["segments"].status is Status.SKIP
+    assert report["downstream"].status is Status.PASS
+    assert report.verdict is Verdict.DIRECTIONAL
+    assert "segments" in report.verdict_reason
+
+
 def test_audit_builds_score_when_missing(df):
     report = run_audit(df, score=None)
     # equal-weight composite includes negatively-oriented indicators unflipped,

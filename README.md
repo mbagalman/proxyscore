@@ -5,7 +5,6 @@
 *For when the business needs a number for something it cannot directly observe.*
 
 [![CI](https://github.com/mbagalman/proxyscore/actions/workflows/ci.yml/badge.svg)](https://github.com/mbagalman/proxyscore/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/proxyscore.svg)](https://pypi.org/project/proxyscore/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Customer health, lead quality, engagement, account risk, brand strength, demand — businesses
@@ -40,28 +39,30 @@ The audit ends in a verdict:
 ## Install
 
 ```bash
-pip install proxyscore
+python -m pip install .
 ```
 
-Requires Python ≥ 3.10. Depends only on `numpy`, `pandas`, and `scipy`.
+Run this from the repository root. The project is preparing for its first public PyPI release.
+It requires Python 3.10 or later.
 
 The installed `proxyscore` command exposes `audit`, `compare`, `baseline`, and `monitor`
-workflows. See the [CLI guide](docs/cli.md). Install `proxyscore[parquet]` when reading Parquet
-files from the command line.
+workflows. See the [CLI guide](docs/cli.md). To read Parquet files, use
+`python -m pip install ".[parquet]"`.
 
-Install `proxyscore[survival]` to evaluate right-censored time-to-event outcomes with the optional
-`scikit-survival` integration.
+Use `python -m pip install ".[survival]"` to evaluate right-censored time-to-event outcomes.
 
 ## Quick start
 
 ```python
 from proxyscore import ProxyAudit
+from proxyscore.datasets import make_customer_health
 
+df = make_customer_health(n=3000, seed=7)
 report = ProxyAudit(
     indicators=df[["logins", "feature_depth", "support_tickets", "nps", "payment_delay_days"]],
     score=df["health_score"],            # omit to have one built for you
-    outcome=df["churned_next_quarter"],  # delayed hard outcome (observed AFTER the score window)
-    segments=df["plan_tier"],            # optional
+    outcome=df["churned"],              # delayed outcome
+    segments=df["segment"],             # optional
     period=df["month"],                  # optional
 ).run()
 
@@ -74,14 +75,21 @@ report["downstream"].metrics    # {'auc': ..., 'auc_oriented': ..., 'spearman': 
 report["segments"].details      # per-segment DataFrame
 ```
 
-Evaluate concrete action cutoffs only after the outcome is aligned and the score is audited:
+This example returns `directional` with an oriented churn AUC of 0.784. Higher health scores
+are associated with less churn. The indicator check still warns about reliability, so the
+verdict reflects both the predictive signal and the quality of the inputs.
+
+For your own data, align outcomes to the score window before evaluating thresholds.
+[Walk through the audit](docs/getting-started.md) or [align delayed outcomes](docs/time-window-alignment.md).
+
+Evaluate operating cutoffs on the same synthetic data.
 
 ```python
 from proxyscore import analyze_actions
 
 actions = analyze_actions(
     df["health_score"],
-    df["churned_next_quarter"],
+    df["churned"],
     top_n=[50, 100, 250],
     false_positive_cost=40,
     action_cost=15,
@@ -92,7 +100,8 @@ print(actions.table)
 See [Operating-threshold and action analysis](docs/action-analysis.md) for cutoff, percentile,
 capacity, segment, economic-value, and explicit recommendation workflows.
 
-Compare a proposed score version on the same entities and delayed outcomes:
+To compare two score versions, use a data frame with both versions scored on the same
+entities and aligned to the same delayed outcomes. The following snippet assumes your own data.
 
 ```python
 from proxyscore import compare_scores

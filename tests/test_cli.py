@@ -418,6 +418,27 @@ def test_missing_file_and_unsupported_extension_are_bad_input(tmp_path, capsys):
     assert "input must use" in capsys.readouterr().err
 
 
+def test_audit_reads_real_parquet(tmp_path):
+    pytest.importorskip("pyarrow")
+    path = tmp_path / "data.parquet"
+    cli_data().to_parquet(path, engine="pyarrow", index=False)
+    output = tmp_path / "audit.json"
+
+    code = main(
+        [
+            "audit", "--input", str(path), "--indicators", "x1", "x2",
+            "--score", "candidate_score", "--outcome", "outcome",
+            "--json-output", str(output),
+        ]
+    )
+
+    assert code in (EXIT_SUCCESS, EXIT_WARNING, EXIT_VALIDATION_FAILED)
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["scope"]["audit_rows"] == 400
+    downstream = next(result for result in report["results"] if result["name"] == "downstream")
+    assert downstream["metrics"]["n"] == 400
+
+
 def test_parquet_suffix_dispatches_to_pandas(monkeypatch, tmp_path):
     path = tmp_path / "data.parquet"
     path.write_bytes(b"placeholder")

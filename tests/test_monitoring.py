@@ -340,6 +340,48 @@ def test_immature_or_underpowered_outcomes_are_not_assessable():
     assert "at least 10" in check(result, "outcome_performance").summary
 
 
+def test_undefined_spearman_on_matured_rows_is_not_assessable():
+    score = pd.Series([0.0] * 100 + list(range(1, 101)))
+    indicators = score.to_frame("usage")
+    outcome = pd.Series(np.arange(len(score), dtype=float))
+    baseline = create_monitoring_baseline(
+        indicators, score_id="usage", score_version="v1", score=score, outcome=outcome,
+    )
+
+    result = monitor_batch(baseline, indicators, score=score, outcome=outcome.where(score == 0))
+
+    performance = check(result, "outcome_performance")
+    assert performance.status is MonitorStatus.NOT_ASSESSABLE
+    assert "spearman" in performance.metrics["reason"]
+    assert result.exit_code == 3
+
+
+@pytest.mark.parametrize("binary", [True, False], ids=["binary", "continuous"])
+@pytest.mark.parametrize("direction", [1, -1], ids=["increasing", "decreasing"])
+def test_outcome_monitor_keeps_baseline_direction(binary, direction):
+    score = pd.Series(np.arange(200, dtype=float))
+    indicators = score.to_frame("usage")
+    outcome = direction * score
+    if binary:
+        outcome = (outcome > outcome.median()).astype(int)
+    baseline = create_monitoring_baseline(
+        indicators, score_id="usage", score_version="v1", score=score, outcome=outcome,
+    )
+    baseline = MonitoringBaseline.from_json(baseline.to_json())
+
+    stable = monitor_batch(baseline, indicators, score=score, outcome=outcome)
+    assert stable.exit_code == 0
+    assert check(stable, "outcome_performance").metrics["current"] == pytest.approx(1)
+
+    reversed_outcome = 1 - outcome if binary else -outcome
+    result = monitor_batch(baseline, indicators, score=score, outcome=reversed_outcome)
+    performance = check(result, "outcome_performance")
+    assert performance.status is MonitorStatus.FAILURE
+    assert performance.metrics["current"] == pytest.approx(0 if binary else -1)
+    assert performance.metrics["drop"] == pytest.approx(1 if binary else 2)
+    assert result.exit_code == 2
+
+
 def test_degraded_matured_outcome_performance_fails():
     baseline, indicators, _, _ = make_baseline()
     rng = np.random.default_rng(99)

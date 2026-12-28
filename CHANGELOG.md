@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Monitoring uses the baseline's score direction when comparable outcome performance is
+  available. A reversal can now trigger an alert even if the score distribution is stable.
+- Monitoring marks undefined outcome performance as unassessable, including Spearman
+  correlation when scores are constant among rows with matured outcomes.
+- Segment checks warn when scores are constant within groups and differ between assessed
+  groups. Audits skip the segment check when no rows have both a score and a segment label.
+
 - Added `align_delayed_outcomes`, `AlignmentResult`, and `AlignmentDiagnostics` for strict
   point-in-time alignment of score snapshots with delayed outcomes, including repeated entities,
   explicit outcome windows, censoring, duplicate-event policies, timezone handling, diagnostics,

@@ -51,6 +51,14 @@ def test_unsupplied_inputs_do_not_block_decision_grade():
     assert report["stability"].status is Status.SKIP
     assert report["segments"].status is Status.SKIP
     assert report.verdict is Verdict.DECISION_GRADE
+    for document in (report.to_markdown(), report.to_html()):
+        assert "Strong downstream signal and all checks within the supplied scope passed." in (
+            document
+        )
+        assert "indicators, downstream, leakage" in document
+        assert "Stability was not assessed because no period was supplied." in document
+        assert "Segments were not assessed because no segment labels were supplied." in document
+        assert "Suitable for per-record decisions" not in document
 
 
 def test_underpowered_segments_block_decision_grade():

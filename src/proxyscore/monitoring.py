@@ -1068,26 +1068,8 @@ def monitor_batch(
                 raise ValueError(
                     f"need at least {thresholds.min_class_count} matured rows in each class"
                 )
-            metric_name = (
-                "auc_oriented"
-                if current_metrics["outcome_type"] == "binary"
-                else "abs_spearman"
-            )
-            current_value = (
-                float(current_metrics["auc_oriented"])
-                if current_metrics["outcome_type"] == "binary"
-                else abs(float(current_metrics["spearman"]))
-            )
-            weak = (
-                thresholds.min_auc_weak
-                if current_metrics["outcome_type"] == "binary"
-                else thresholds.min_corr_weak
-            )
-            strong = (
-                thresholds.min_auc_strong
-                if current_metrics["outcome_type"] == "binary"
-                else thresholds.min_corr_strong
-            )
+            binary = current_metrics["outcome_type"] == "binary"
+            polarity = current_metrics["polarity"]
             baseline_value: float | None = None
             baseline_performance = baseline.baseline_outcome_performance
             if (
@@ -1095,11 +1077,23 @@ def monitor_batch(
                 and baseline_performance.get("outcome_type")
                 == current_metrics["outcome_type"]
             ):
+                polarity = baseline_performance["polarity"]
                 baseline_value = (
                     float(baseline_performance["auc_oriented"])
-                    if current_metrics["outcome_type"] == "binary"
+                    if binary
                     else abs(float(baseline_performance["spearman"]))
                 )
+            if binary:
+                metric_name = "auc_oriented"
+                auc = float(current_metrics["auc"])
+                current_value = auc if polarity == 1 else 1 - auc
+                weak, strong = thresholds.min_auc_weak, thresholds.min_auc_strong
+            else:
+                metric_name = "oriented_spearman" if baseline_value is not None else "abs_spearman"
+                current_value = polarity * float(current_metrics["spearman"])
+                weak, strong = thresholds.min_corr_weak, thresholds.min_corr_strong
+            if not math.isfinite(current_value):
+                raise ValueError(f"{metric_name} is undefined on the matured score/outcome pairs")
             drop = baseline_value - current_value if baseline_value is not None else None
             if current_value < weak or (
                 drop is not None and drop >= limits.performance_failure_drop

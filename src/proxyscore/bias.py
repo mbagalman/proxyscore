@@ -58,7 +58,17 @@ def segment_summary(score: Any, segments: Any, outcome: Any = None) -> pd.DataFr
         check_outcome_type(y)
         ensure_finite(y, "outcome")
         parts.append(y)
-    df = pd.concat(parts, axis=1).dropna(subset=["score", "segment"])
+    inputs = pd.concat(parts, axis=1)
+    df = inputs.dropna(subset=["score", "segment"])
+    if df.empty:
+        columns = ["n", "score_mean", "score_std", "pooled_within_std", "smd_vs_rest"]
+        if "outcome" in inputs:
+            columns.append("n_outcome")
+            if is_binary(inputs["outcome"]):
+                columns.extend(["n_pos", "n_neg", "outcome_rate", "validity"])
+            else:
+                columns.extend(["validity", "outcome_mean"])
+        return pd.DataFrame(columns=columns, index=df["segment"])
 
     binary = "outcome" in df and is_binary(df["outcome"])
     if binary:
@@ -66,10 +76,12 @@ def segment_summary(score: Any, segments: Any, outcome: Any = None) -> pd.DataFr
     global_rho = spearman(df["score"], df["outcome"]) if "outcome" in df else float("nan")
     polarity = -1 if (not np.isnan(global_rho) and global_rho < 0) else 1
 
-    segment_means = df.groupby("segment", observed=True)["score"].transform("mean")
-    within_degrees_of_freedom = len(df) - df["segment"].nunique()
+    grouped_scores = df.groupby("segment", observed=True)["score"]
+    segment_sizes = grouped_scores.size()
+    within_degrees_of_freedom = len(df) - len(segment_sizes)
+    within_sum_squares = (grouped_scores.var(ddof=0) * segment_sizes).sum()
     pooled_within_std = (
-        float(np.sqrt(((df["score"] - segment_means) ** 2).sum() / within_degrees_of_freedom))
+        float(np.sqrt(within_sum_squares / within_degrees_of_freedom))
         if within_degrees_of_freedom > 0
         else float("nan")
     )
@@ -85,7 +97,7 @@ def segment_summary(score: Any, segments: Any, outcome: Any = None) -> pd.DataFr
         row = {
             "segment": seg,
             "n": int(len(sub)),
-            "score_mean": float(sub["score"].mean()),
+            "score_mean": sub["score"].iloc[0] if pooled_within_std == 0 else sub["score"].mean(),
             "score_std": float(sub["score"].std(ddof=1)) if len(sub) > 1 else np.nan,
             "pooled_within_std": pooled_within_std,
             "smd_vs_rest": float(smd) if pd.notna(smd) else np.nan,
@@ -154,7 +166,13 @@ def check_segments(
         )
 
     big_smd = eval_table[eval_table["smd_vs_rest"].abs() > t.max_segment_smd]
-    if len(big_smd) > 0:
+    if eval_table["pooled_within_std"].iloc[0] == 0 and eval_table["score_mean"].nunique() > 1:
+        statuses.append(Status.WARN)
+        problems.append(
+            "complete score separation: scores are constant within segments but differ "
+            "between segments, so a standardized mean difference is undefined"
+        )
+    elif len(big_smd) > 0:
         statuses.append(Status.WARN)
         desc = ", ".join(f"{i} (SMD {r:.2f})" for i, r in big_smd["smd_vs_rest"].items())
         problems.append(f"large score-level gaps: {desc}")

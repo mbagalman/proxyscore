@@ -14,6 +14,17 @@ def test_segment_summary_levels():
     assert abs(table.loc["b", "smd_vs_rest"]) > 0.5
 
 
+@pytest.mark.parametrize("outcome", [None, [0, 1, 0], [0.2, 0.5, 0.8]])
+def test_empty_segment_summary_preserves_columns(outcome):
+    scores = [1.0, 2.0, 3.0]
+    expected = segment_summary(scores, ["a", "b", "a"], outcome)
+    empty = segment_summary(scores, [None] * 3, outcome)
+
+    assert empty.empty
+    assert empty.index.name == "segment"
+    assert empty.columns.equals(expected.columns)
+
+
 def test_smd_uses_one_pooled_within_segment_standardizer():
     score = np.array([-1.0, 0.0, 1.0, 9.0, 10.0, 11.0, 19.0, 20.0, 21.0])
     segments = np.repeat(["low", "middle", "high"], 3)
@@ -32,6 +43,23 @@ def test_check_segments_warns_on_level_gap():
     seg = np.repeat(["a", "b"], 500)
     res = check_segments(score, seg)
     assert res.status is Status.WARN
+
+
+def test_complete_score_separation_warns_even_with_undefined_smd():
+    seg = np.repeat(["a", "b"], 100)
+    res = check_segments(np.repeat([0.0, 1.0], 100), seg)
+
+    assert res.status is Status.WARN
+    assert "complete score separation" in res.summary
+    assert res.details["smd_vs_rest"].isna().all()
+
+
+def test_identical_constant_scores_have_no_segment_level_gap():
+    seg = np.repeat(["a", "b"], [100, 137])
+    res = check_segments(np.full(len(seg), 0.1), seg)
+
+    assert res.status is Status.PASS
+    assert res.metrics["pooled_within_std"] == 0
 
 
 def test_check_segments_fails_when_score_useless_in_segment():

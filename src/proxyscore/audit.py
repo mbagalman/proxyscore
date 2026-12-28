@@ -29,9 +29,9 @@ if TYPE_CHECKING:
 class Verdict(str, Enum):
     """Overall grade of the proxy score.
 
-    - ``decision_grade``: validated against a delayed hard outcome with
-      strong signal, no failed checks - usable for per-record decisions
-      (prioritization, alerts, automation) within the validated scope.
+    - ``decision_grade``: strong signal against a delayed hard outcome
+      and all checks within the supplied scope passed. Evidence for
+      evaluating potential per-record use.
     - ``directional``: no failed checks, but signal is moderate or some
       evidence is missing - usable for dashboards and trend reading,
       not for automated per-record action.
@@ -444,11 +444,16 @@ class ProxyAudit:
                     f"({', '.join(unassessable)})"
                 )
             if not issues:
-                return (
-                    Verdict.DECISION_GRADE,
-                    "strong downstream signal and every applicable check passed. Suitable "
-                    "for per-record decisions within the validated population and horizon.",
+                passed = ", ".join(r.name for r in results if r.status is Status.PASS)
+                reason = (
+                    "Strong downstream signal and all checks within the supplied scope passed. "
+                    f"Passed checks include {passed}."
                 )
+                if self.period is None:
+                    reason += " Stability was not assessed because no period was supplied."
+                if self.segments is None:
+                    reason += " Segments were not assessed because no segment labels were supplied."
+                return Verdict.DECISION_GRADE, reason
             return (
                 Verdict.DIRECTIONAL,
                 f"strong downstream signal, but with {' and '.join(issues)}. "
