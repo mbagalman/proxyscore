@@ -121,7 +121,8 @@ def _one_factor_loadings(values: NDArray[Any]) -> NDArray[Any]:
     correlation = np.corrcoef(values, rowvar=False)
     eigenvalues, eigenvectors = np.linalg.eigh(correlation)
     leading = int(np.argmax(eigenvalues))
-    loadings = eigenvectors[:, leading] * math.sqrt(max(float(eigenvalues[leading]), 0.0))
+    scale = math.sqrt(max(float(eigenvalues[leading]), 0.0))
+    loadings: NDArray[Any] = eigenvectors[:, leading] * scale
     anchor = int(np.argmax(np.abs(loadings)))
     if loadings[anchor] < 0:
         loadings = -loadings

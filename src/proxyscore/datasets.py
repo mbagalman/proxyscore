@@ -90,7 +90,8 @@ def make_customer_health(
     )
 
     def z(s: pd.Series) -> pd.Series:
-        return (s - s.mean()) / s.std(ddof=0)
+        standardized: pd.Series = (s - s.mean()) / s.std(ddof=0)
+        return standardized
 
     df["health_score"] = (
         z(df["logins"])
