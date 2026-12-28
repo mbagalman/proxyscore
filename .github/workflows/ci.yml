@@ -45,7 +45,15 @@ jobs:
           source "$RUNNER_TEMP/wheel-smoke/bin/activate"
           python -m pip install "$GITHUB_WORKSPACE"/dist/*.whl
           cd "$RUNNER_TEMP"
-          proxyscore --version
+          python -I - <<'PY'
+          from importlib.metadata import version
+          from subprocess import check_output
+          import proxyscore
+
+          installed = version("proxyscore")
+          assert proxyscore.__version__ == installed
+          assert check_output(["proxyscore", "--version"], text=True).strip() == f"proxyscore {installed}"
+          PY
           python -I "$GITHUB_WORKSPACE/examples/01_customer_health.py"
       - name: Test Parquet and survival extras from the wheel
         run: |

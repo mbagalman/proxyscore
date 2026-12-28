@@ -54,7 +54,7 @@ covers smaller usability and performance improvements.
 
 ### BR-001: Time-window and delayed-outcome alignment - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. The focused alignment and
+**Completed:** Implemented and documented in 0.2.0. The focused alignment and
 documentation tests pass as part of the full test suite.
 
 **Problem:** Users supply already-aligned rows. Although the API says outcomes must occur after
@@ -87,7 +87,7 @@ labels censored observations.
 
 ### BR-002: Operating-threshold and action analysis - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. The focused action-analysis
+**Completed:** Implemented and documented in 0.2.0. The focused action-analysis
 and documentation tests pass as part of the full test suite.
 
 **Problem:** A strong overall AUC or correlation does not show whether a specific business
@@ -117,7 +117,7 @@ continuous outcomes. Support user-supplied cutoffs and candidate-cutoff explorat
 
 ### BR-003: Standalone HTML audit report - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. Focused HTML-report and
+**Completed:** Implemented and documented in 0.2.0. Focused HTML-report and
 documentation tests pass as part of the full test suite.
 
 **Problem:** Markdown and DataFrames work for analysts, but business reviewers need a portable
@@ -144,7 +144,7 @@ generate a self-contained, accessible report.
 
 ### BR-004: Score-version comparison - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. Focused comparison,
+**Completed:** Implemented and documented in 0.2.0. Focused comparison,
 action-assignment, and documentation tests pass as part of the full test suite.
 
 **Problem:** Businesses rarely assess one immutable score. They need to show whether a proposed
@@ -172,7 +172,7 @@ entities and outcomes.
 
 ### BR-005: Repeatable monitoring runs - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. Focused monitoring and
+**Completed:** Implemented and documented in 0.2.0. Focused monitoring and
 documentation tests pass as part of the full test suite.
 
 **Problem:** The library calculates period PSI inside one audit but cannot save a validated
@@ -203,7 +203,7 @@ structured monitoring results.
 
 ### BR-006: Command-line interface - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. The focused CLI tests,
+**Completed:** Implemented and documented in 0.2.0. The focused CLI tests,
 Ruff, mypy, and the full test suite pass.
 
 **Problem:** Requiring custom Python raises adoption cost and makes scheduled runs less
@@ -225,7 +225,7 @@ standardized.
 
 ### BR-007: Calibration assessment - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. Focused calibration and
+**Completed:** Implemented and documented in 0.2.0. Focused calibration and
 documentation tests, Ruff, mypy, and the full test suite pass.
 
 **Problem:** When a score represents a probability or expected risk, rank discrimination is not
@@ -277,7 +277,7 @@ and monitoring artifacts.
 
 ### BR-009: Multi-outcome validation - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. Focused multi-outcome tests
+**Completed:** Implemented and documented in 0.2.0. Focused multi-outcome tests
 cover mixed types, independent missingness and maturity samples, conflicting polarity, a failed
 required outcome, BR-001 alignment handoff, report tables/Markdown, and score comparisons.
 
@@ -306,7 +306,7 @@ namespaced reporting tables, Markdown output, and `compare_outcomes` integration
 
 ### BR-010: Business recipes and data-adapter protocol - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. Focused recipe and adapter
+**Completed:** Implemented and documented in 0.2.0. Focused recipe and adapter
 tests pass locally.
 
 **Problem:** Teams need concrete patterns for creating honest audit inputs, while built-in vendor
@@ -337,7 +337,7 @@ handling.
 
 ### BR-011: Multi-construct convergent and discriminant validity - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. Focused synthetic-reference,
+**Completed:** Implemented and documented in 0.2.0. Focused synthetic-reference,
 sample-safeguard, documentation, Ruff, mypy, and full-suite checks pass locally.
 
 Implement average variance extracted (AVE) and heterotrait-monotrait ratio (HTMT) for named
@@ -352,7 +352,7 @@ known synthetic reference tests, and a guide defining when SEM/CFA software is r
 
 ### BR-012: Measurement invariance across segments - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. Synthetic invariance and
+**Completed:** Implemented and documented in 0.2.0. Synthetic invariance and
 noninvariance, sparse-group, published-reference, documentation, Ruff, mypy, and full-suite checks
 pass locally.
 
@@ -374,7 +374,7 @@ software.
 
 ### BR-013: PCA loading-drift monitoring - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. Stable and changed loading
+**Completed:** Implemented and documented in 0.2.0. Stable and changed loading
 structures, sign alignment, bootstrap uncertainty, sample safeguards, artifact round trips,
 monitoring integration, no-refit behavior, documentation, Ruff, mypy, and full-suite checks pass
 locally.
@@ -396,7 +396,7 @@ unchanged.
 
 ### BR-014: Survival-style validation - Complete
 
-**Completed:** Implemented and documented in the Unreleased version. Synthetic censored-outcome,
+**Completed:** Implemented and documented in 0.2.0. Synthetic censored-outcome,
 input-safeguard, optional probability, documentation, Ruff, mypy, and full-suite checks pass
 locally.
 

@@ -139,6 +139,9 @@ _LINK = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 def test_relative_links_resolve(doc):
     text = doc.read_text(encoding="utf-8")
     for target in _LINK.findall(text):
+        if doc == REPO / "README.md":
+            assert target.startswith(("https://", "#")), f"Relative link on PyPI: {target}"
+            target = target.removeprefix("https://github.com/mbagalman/proxyscore/blob/main/")
         if target.startswith(("http://", "https://", "mailto:", "#")):
             continue
         path_part = target.split("#", 1)[0]

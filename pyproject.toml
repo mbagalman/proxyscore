@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "proxyscore"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Construct, validate, and monitor proxy scores for latent business constructs - for when the business needs a number for something it cannot directly observe."
 readme = "README.md"
 license = "MIT"
@@ -50,6 +50,7 @@ proxyscore = "proxyscore.cli:cli"
 
 [project.urls]
 Homepage = "https://github.com/mbagalman/proxyscore"
+Documentation = "https://github.com/mbagalman/proxyscore/blob/main/docs/README.md"
 Issues = "https://github.com/mbagalman/proxyscore/issues"
 Changelog = "https://github.com/mbagalman/proxyscore/blob/main/CHANGELOG.md"
 
@@ -70,6 +71,9 @@ dev = [
 [tool.mypy]
 strict = true
 ignore_missing_imports = true
+
+[tool.hatch.version]
+path = "src/proxyscore/_version.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/proxyscore"]

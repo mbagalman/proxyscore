@@ -17,6 +17,7 @@ from typing import Any, NoReturn
 import numpy as np
 import pandas as pd
 
+from ._version import __version__
 from .audit import ProxyAudit, Verdict
 from .comparison import ScoreComparison, compare_scores
 from .config import Thresholds
@@ -536,7 +537,7 @@ def _add_thresholds(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     """Build the public command parser."""
     parser = argparse.ArgumentParser(prog="proxyscore", description=__doc__)
-    parser.add_argument("--version", action="version", version=f"proxyscore {_package_version()}")
+    parser.add_argument("--version", action="version", version=f"proxyscore {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
 
     audit = commands.add_parser("audit", help="Run a proxy-score audit")
@@ -587,15 +588,6 @@ def build_parser() -> argparse.ArgumentParser:
     monitor.add_argument("--score-version")
     monitor.add_argument("--batch-id")
     return parser
-
-
-def _package_version() -> str:
-    from importlib import metadata
-
-    try:
-        return metadata.version("proxyscore")
-    except metadata.PackageNotFoundError:
-        return "0.1.0"
 
 
 def _run(args: argparse.Namespace) -> int:

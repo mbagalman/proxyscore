@@ -16,15 +16,15 @@ machine-readable JSON output, and optional Markdown and standalone HTML reports.
 ## Installation
 
 ```bash
-python -m pip install .
+python -m pip install proxyscore
 proxyscore --help
 ```
 
-Run these commands from the repository root. CSV works with the base installation.
+CSV works with the base installation.
 For Parquet support, install the optional extra.
 
 ```bash
-python -m pip install ".[parquet]"
+python -m pip install "proxyscore[parquet]"
 ```
 
 ## Audit

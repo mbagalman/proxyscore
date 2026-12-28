@@ -18,6 +18,7 @@ Quick start::
     print(report.to_markdown())  # full audit report
 """
 
+from ._version import __version__ as __version__
 from .actions import ActionAnalysis, ActionRecommendation, analyze_actions
 from .adapters import (
     AdapterProvenance,
@@ -97,8 +98,6 @@ from .results import CheckResult, Status
 from .stability import check_stability, psi, psi_over_time
 from .survival_validation import SurvivalValidationAssessment, assess_survival_validation
 from .validation import check_downstream, downstream_validity, lift_table
-
-__version__ = "0.1.0"
 
 __all__ = [
     "AuditReport",

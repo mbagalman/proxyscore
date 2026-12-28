@@ -5,7 +5,7 @@
 *For when the business needs a number for something it cannot directly observe.*
 
 [![CI](https://github.com/mbagalman/proxyscore/actions/workflows/ci.yml/badge.svg)](https://github.com/mbagalman/proxyscore/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/mbagalman/proxyscore/blob/main/LICENSE)
 
 Customer health, lead quality, engagement, account risk, brand strength, demand — businesses
 constantly need numbers for things nobody can measure directly. Analysts answer with proxy
@@ -38,18 +38,25 @@ The audit ends in a verdict:
 
 ## Install
 
+Requires Python 3.10 or later.
+
 ```bash
-python -m pip install .
+python -m pip install proxyscore
+proxyscore --version
 ```
 
-Run this from the repository root. The project is preparing for its first public PyPI release.
-It requires Python 3.10 or later.
+The [CLI guide](https://github.com/mbagalman/proxyscore/blob/main/docs/cli.md) covers the `audit`, `compare`, `baseline`, and `monitor`
+commands. CSV support is included. Install either extra as needed.
 
-The installed `proxyscore` command exposes `audit`, `compare`, `baseline`, and `monitor`
-workflows. See the [CLI guide](docs/cli.md). To read Parquet files, use
-`python -m pip install ".[parquet]"`.
+```bash
+# Read Parquet files
+python -m pip install "proxyscore[parquet]"
 
-Use `python -m pip install ".[survival]"` to evaluate right-censored time-to-event outcomes.
+# Validate right-censored time-to-event outcomes
+python -m pip install "proxyscore[survival]"
+```
+
+To install from a source checkout, run `python -m pip install .` in the repository root.
 
 ## Quick start
 
@@ -80,7 +87,7 @@ are associated with less churn. The indicator check still warns about reliabilit
 verdict reflects both the predictive signal and the quality of the inputs.
 
 For your own data, align outcomes to the score window before evaluating thresholds.
-[Walk through the audit](docs/getting-started.md) or [align delayed outcomes](docs/time-window-alignment.md).
+[Walk through the audit](https://github.com/mbagalman/proxyscore/blob/main/docs/getting-started.md) or [align delayed outcomes](https://github.com/mbagalman/proxyscore/blob/main/docs/time-window-alignment.md).
 
 Evaluate operating cutoffs on the same synthetic data.
 
@@ -97,7 +104,7 @@ actions = analyze_actions(
 print(actions.table)
 ```
 
-See [Operating-threshold and action analysis](docs/action-analysis.md) for cutoff, percentile,
+See [Operating-threshold and action analysis](https://github.com/mbagalman/proxyscore/blob/main/docs/action-analysis.md) for cutoff, percentile,
 capacity, segment, economic-value, and explicit recommendation workflows.
 
 To compare two score versions, use a data frame with both versions scored on the same
@@ -117,7 +124,7 @@ print(comparison.performance)
 print(comparison.migration)
 ```
 
-See [Comparing score versions](docs/score-comparison.md) for paired uncertainty, coverage,
+See [Comparing score versions](https://github.com/mbagalman/proxyscore/blob/main/docs/score-comparison.md) for paired uncertainty, coverage,
 stability, segment, rank-migration, and changed-action analysis.
 
 Validate the construct against several business consequences without mixing their samples:
@@ -144,7 +151,7 @@ evidence = validate_outcomes(
 print(evidence.summary())
 ```
 
-See [Multi-outcome validation](docs/multi-outcome-validation.md) for maturity masks, required
+See [Multi-outcome validation](https://github.com/mbagalman/proxyscore/blob/main/docs/multi-outcome-validation.md) for maturity masks, required
 versus supporting evidence, non-averaging verdicts, and multi-outcome score comparison.
 
 Prepare common business audit inputs with local files and point-in-time recipe patterns:
@@ -166,7 +173,7 @@ print(prepared.summary())
 print(report.verdict)
 ```
 
-See [Business recipes and data adapters](docs/business-recipes.md) for customer-health,
+See [Business recipes and data adapters](https://github.com/mbagalman/proxyscore/blob/main/docs/business-recipes.md) for customer-health,
 lead-quality, and account-risk recipes, local CSV/Parquet adapters, point-in-time SQL,
 deduplication, provenance, and credential-handling guidance.
 
@@ -186,7 +193,7 @@ print(validity.ave)
 print(validity.htmt)
 ```
 
-See [Multi-construct validity](docs/construct-validity.md) for AVE and HTMT+ definitions,
+See [Multi-construct validity](https://github.com/mbagalman/proxyscore/blob/main/docs/construct-validity.md) for AVE and HTMT+ definitions,
 raw-correlation polarity safeguards, bootstrap intervals, interpretation, and when to use
 SEM/CFA instead.
 
@@ -207,7 +214,7 @@ print(invariance.levels)
 print(invariance.highest_supported_level)
 ```
 
-See [Measurement invariance](docs/measurement-invariance.md) for the staged configural, metric,
+See [Measurement invariance](https://github.com/mbagalman/proxyscore/blob/main/docs/measurement-invariance.md) for the staged configural, metric,
 scalar, and strict models, prerequisite gating, sparse-group behavior, assumptions, and limits.
 
 Evaluate an event-risk ranking without treating rows lost to follow-up as non-events:
@@ -228,7 +235,7 @@ print(survival.ranking_by_horizon)
 print(survival.calibration_by_horizon)
 ```
 
-See [Survival-style validation](docs/survival-validation.md) for the censoring contract, IPCW
+See [Survival-style validation](https://github.com/mbagalman/proxyscore/blob/main/docs/survival-validation.md) for the censoring contract, IPCW
 concordance, cumulative/dynamic AUC, optional Brier scores, assumptions, and unsupported designs.
 
 Persist an approved baseline and monitor later batches without refitting:
@@ -254,9 +261,9 @@ result = monitor_batch(
 print(result.alert_state, result.exit_code)
 ```
 
-See [Repeatable batch monitoring](docs/monitoring.md) for fitted-constructor artifacts, fixed
+See [Repeatable batch monitoring](https://github.com/mbagalman/proxyscore/blob/main/docs/monitoring.md) for fitted-constructor artifacts, fixed
 drift bins, matured outcomes, PCA loading-drift checks, alert states, exit codes, and monthly
-result retention. See [PCA loading-drift monitoring](docs/pca-loading-drift.md) for sign-aligned
+result retention. See [PCA loading-drift monitoring](https://github.com/mbagalman/proxyscore/blob/main/docs/pca-loading-drift.md) for sign-aligned
 loading comparisons, explained-variance changes, bootstrap uncertainty, and the no-refit contract.
 
 Attach governance and reproducibility metadata to audit and monitoring artifacts when a score needs
@@ -290,7 +297,7 @@ report = ProxyAudit(
 print(report.governance_manifest.configuration_fingerprint)
 ```
 
-See [Governance and reproducibility manifests](docs/governance.md) for the versioned JSON schema,
+See [Governance and reproducibility manifests](https://github.com/mbagalman/proxyscore/blob/main/docs/governance.md) for the versioned JSON schema,
 strict-mode workflow, redaction behavior, and monitoring-artifact integration.
 
 When a score must represent an event probability, fit and evaluate an explicit calibration
@@ -307,7 +314,7 @@ calibration = fit_and_assess_calibration(
 print(calibration.metrics)
 ```
 
-See [Probability calibration](docs/calibration.md) for explicit probability opt-in, reusable
+See [Probability calibration](https://github.com/mbagalman/proxyscore/blob/main/docs/calibration.md) for explicit probability opt-in, reusable
 mapping artifacts, held-out evaluation, curve binning, uncertainty, and sparse-data warnings.
 
 No data handy? There's a synthetic example with a known latent construct, a plantable leak,
@@ -319,7 +326,7 @@ from proxyscore.datasets import make_customer_health
 df = make_customer_health(n=3000, include_leak=True)
 ```
 
-> **New to the library?** The [Getting started guide](docs/getting-started.md) is a
+> **New to the library?** The [Getting started guide](https://github.com/mbagalman/proxyscore/blob/main/docs/getting-started.md) is a
 > hands-on walkthrough that runs a full audit, reads the verdict, interprets every check,
 > shows what failures look like, and covers bringing your own data — with real output throughout.
 
@@ -393,13 +400,11 @@ status: a score that has never been confronted with reality is an opinion with u
 
 For the full picture — reflective vs. formative constructs, the stack of validity types,
 leakage, PSI monitoring, Goodhart's Law, and decision-grade thinking, each mapped to what the
-tool does — see **[A practitioner's guide to proxy metrics](docs/proxy-metrics-guide.md)**.
+tool does — see **[A practitioner's guide to proxy metrics](https://github.com/mbagalman/proxyscore/blob/main/docs/proxy-metrics-guide.md)**.
 
 ## Roadmap
 
-**Built since 0.1.0, not yet released.** Backlog items BR-001 through BR-014 in the
-[business-readiness backlog](docs/business-readiness-backlog.md) are complete on `main` and
-listed under *Unreleased* in the [CHANGELOG](CHANGELOG.md):
+**New in 0.2.0**
 
 - Point-in-time alignment of score snapshots with delayed outcomes
 - Operating-threshold and action analysis
@@ -410,9 +415,11 @@ listed under *Unreleased* in the [CHANGELOG](CHANGELOG.md):
 - Multi-construct validity (AVE and HTMT+), measurement invariance across segments, PCA
   loading-drift monitoring, and survival-style validation
 
+See the [changelog](https://github.com/mbagalman/proxyscore/blob/main/CHANGELOG.md) for details and the
+[development backlog](https://github.com/mbagalman/proxyscore/blob/main/docs/business-readiness-backlog.md) for planned work.
+
 **Next**
 
-- First PyPI release, packaging the work above
 - pandas 4 readiness: pandas 4 drops lowercase day units in duration strings such as
   `horizon="10d"`, so examples and docs move to `"10D"`
 
@@ -426,4 +433,4 @@ Contributions and issue reports are welcome.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/mbagalman/proxyscore/blob/main/LICENSE)

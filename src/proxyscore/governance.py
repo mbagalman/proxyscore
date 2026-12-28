@@ -8,11 +8,12 @@ from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from importlib import metadata as importlib_metadata
 from typing import Any, cast
 
 import numpy as np
 import pandas as pd
+
+from ._version import __version__
 
 GOVERNANCE_SCHEMA_VERSION = "1.0"
 REDACTED = "[REDACTED]"
@@ -34,13 +35,6 @@ _SECRET_MARKERS = (
 
 class GovernanceVersionError(ValueError):
     """Raised when a governance manifest uses an unsupported schema version."""
-
-
-def _package_version() -> str:
-    try:
-        return importlib_metadata.version("proxyscore")
-    except importlib_metadata.PackageNotFoundError:
-        return "0.1.0"
 
 
 def _utc_iso(value: datetime | None = None) -> str:
@@ -329,7 +323,7 @@ def create_governance_manifest(
     manifest = GovernanceManifest(
         schema_version=GOVERNANCE_SCHEMA_VERSION,
         generated_at=_utc_iso(generated_at),
-        package_version=_package_version(),
+        package_version=__version__,
         context=context.to_dict(),
         row_counts=row_count_values,
         checks=safe_checks,

@@ -6,11 +6,12 @@ import html
 import math
 from collections.abc import Mapping
 from datetime import datetime, timezone
-from importlib import metadata as importlib_metadata
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pandas as pd
+
+from ._version import __version__
 
 if TYPE_CHECKING:
     from .audit import AuditReport
@@ -110,13 +111,6 @@ def _table(
     return f'<div class="table-wrap">{table}</div>{truncation}'
 
 
-def _package_version() -> str:
-    try:
-        return importlib_metadata.version("proxyscore")
-    except importlib_metadata.PackageNotFoundError:
-        return "0.1.0"
-
-
 def _generated_at(value: datetime | None) -> str:
     stamp = value or datetime.now(timezone.utc)
     if stamp.tzinfo is None or stamp.utcoffset() is None:
@@ -147,7 +141,7 @@ def render_audit_html(
 
     report_meta: dict[str, Any] = {
         "generated_at_utc": generated,
-        "proxyscore_version": _package_version(),
+        "proxyscore_version": __version__,
     }
     if metadata:
         report_meta.update(metadata)

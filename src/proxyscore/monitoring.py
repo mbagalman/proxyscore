@@ -9,7 +9,6 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from importlib import metadata as importlib_metadata
 from pathlib import Path
 from typing import Any, cast
 
@@ -25,6 +24,7 @@ from ._utils import (
     ensure_finite,
     validate_score,
 )
+from ._version import __version__
 from .config import Thresholds
 from .construct import CompositeScore, PCAScore
 from .governance import GovernanceContext, GovernanceManifest, create_governance_manifest
@@ -132,13 +132,6 @@ class MonitoringCheck:
     status: MonitorStatus
     summary: str
     metrics: dict[str, Any] = field(default_factory=dict)
-
-
-def _package_version() -> str:
-    try:
-        return importlib_metadata.version("proxyscore")
-    except importlib_metadata.PackageNotFoundError:
-        return "0.1.0"
 
 
 def _utc_iso(value: datetime | None = None) -> str:
@@ -645,7 +638,7 @@ def create_monitoring_baseline(
         score_id=score_id,
         score_version=score_version,
         created_at=_utc_iso(created_at),
-        package_version=_package_version(),
+        package_version=__version__,
         indicator_columns=[str(column) for column in indicator_frame.columns],
         indicator_dtypes={
             str(column): str(indicator_frame[column].dtype) for column in indicator_frame

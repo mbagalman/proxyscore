@@ -93,7 +93,7 @@ The manifest schema is versioned with `schema_version: "1.0"`. Unsupported versi
 {
   "schema_version": "1.0",
   "generated_at": "2026-07-11T16:00:00Z",
-  "package_version": "0.1.0",
+  "package_version": "0.2.0",
   "context": {
     "score_name": "customer_health",
     "score_version": "2026.1",

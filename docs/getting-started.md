@@ -14,7 +14,7 @@ the part that actually trips people up.
 
 > **Prerequisites**
 >
-> Use Python 3.10 or later and run `python -m pip install .` from the repository root.
+> Use Python 3.10 or later and run `python -m pip install proxyscore`.
 > The walkthrough uses the built-in synthetic dataset.
 
 ---
@@ -519,7 +519,7 @@ copy-pasteable document.
   section (how it differs from SEM packages and ML-observability tools), and the validation
   philosophy in brief.
 - **[CHANGELOG](../CHANGELOG.md)** — what's in each release.
-- **Roadmap** (in the README) — what has been built since 0.1.0 and what comes next.
+- **Roadmap** (in the README) — what changed in 0.2.0 and what comes next.
 
 Found a rough edge or have a construct the tool handles awkwardly? Issues and contributions are
 welcome.
