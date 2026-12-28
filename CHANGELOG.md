@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0
+## 0.2.0 (2026-12-28)
 
 This version adds a command-line interface, repeatable monitoring, and standalone HTML
 reports. It also expands validation to cover multiple outcomes, probability calibration,

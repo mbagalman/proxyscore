@@ -13,7 +13,7 @@ Project documentation for `proxyscore`.
   Goodhart's Law, decision-grade thinking), with each concept mapped to what the library does,
   what's on the roadmap, and what belongs to a specialized tool.
 
-- **[Business-readiness backlog](business-readiness-backlog.md)** - prioritized,
+- **[Business-readiness backlog](https://github.com/mbagalman/proxyscore/blob/main/docs/business-readiness-backlog.md)** - prioritized,
   implementation-ready tickets for taking the library from focused score validation to
   repeatable business operation and governance.
 - **[Time-window alignment](time-window-alignment.md)** - build point-in-time-correct audit

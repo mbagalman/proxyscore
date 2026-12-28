@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [
-    { name = "Michael", email = "michael@mbagalman.com" },
+    { name = "Michael" },
 ]
 requires-python = ">=3.10"
 dependencies = [
@@ -74,6 +74,11 @@ ignore_missing_imports = true
 
 [tool.hatch.version]
 path = "src/proxyscore/_version.py"
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/docs/business-readiness-backlog.md",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/proxyscore"]
