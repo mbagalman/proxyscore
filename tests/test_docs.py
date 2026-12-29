@@ -30,6 +30,8 @@ from proxyscore.datasets import make_customer_health
 REPO = Path(__file__).resolve().parent.parent
 PUBLIC_DOCS = [
     REPO / "README.md",
+    REPO / "CONTRIBUTING.md",
+    REPO / "examples" / "README.md",
     REPO / "docs" / "README.md",
     REPO / "docs" / "getting-started.md",
     REPO / "docs" / "reference.md",
@@ -50,9 +52,8 @@ PUBLIC_DOCS = [
     REPO / "docs" / "survival-validation.md",
 ]
 USER_FACING = [
-    *PUBLIC_DOCS,
+    *(doc for doc in PUBLIC_DOCS if doc.name != "CONTRIBUTING.md"),
     REPO / "CHANGELOG.md",
-    REPO / "examples" / "README.md",
     *sorted((REPO / "src" / "proxyscore").glob("*.py")),
 ]
 IND = ["logins", "feature_depth", "support_tickets", "nps", "payment_delay_days"]

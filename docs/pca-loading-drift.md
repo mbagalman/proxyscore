@@ -6,6 +6,9 @@ baseline state and never mutates or refits the baseline constructor.
 
 ## Direct assessment
 
+Here `reference` is the approved sample and `july` is a later batch. Both contain the numeric columns
+listed in `indicator_columns`.
+
 ```python
 from proxyscore import PCAScore, assess_pca_loading_drift
 

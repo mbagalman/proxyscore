@@ -27,6 +27,21 @@ For Parquet support, install the optional extra.
 python -m pip install "proxyscore[parquet]"
 ```
 
+## Using PowerShell
+
+The multi-line commands below are written for Bash, where `\` continues a line. In PowerShell, replace
+each `\` at the end of a line with a backtick, or put the command on one line:
+
+```powershell
+proxyscore audit `
+  --input customer-health.csv `
+  --indicators logins feature_depth support_tickets nps `
+  --score health_score `
+  --outcome churned_next_quarter
+```
+
+A [config file](#toml-configuration) avoids the difference entirely.
+
 ## Audit
 
 Generate the sample CSV using the same synthetic dataset as the Python walkthrough.
@@ -114,6 +129,8 @@ and warning-class CLI exit rather than inventing a successful result.
 All commands accept `--config`. A config must declare `config_version = 1`. Command-line options
 override values from the corresponding command table.
 
+Save this as `audit.toml`:
+
 ```toml
 config_version = 1
 
@@ -136,8 +153,10 @@ organization = "Example Company"
 project = "Customer health review"
 ```
 
+Then run it from the folder that contains `customer-health.csv`:
+
 ```bash
-proxyscore audit --config examples/configs/audit.toml
+proxyscore audit --config audit.toml
 ```
 
 Supported sections are `[common]`, the command table, `[output]`, `[thresholds]`,
@@ -145,7 +164,10 @@ Supported sections are `[common]`, the command table, `[output]`, `[thresholds]`
 override statistical thresholds, repeated `--limit NAME=VALUE` arguments on `baseline` for
 monitoring limits, and `--metadata KEY=VALUE` for metadata.
 
-Complete examples live in [`examples/configs`](../examples/configs/audit.toml).
+The repository has example configs for [`audit`](../examples/configs/audit.toml),
+[`compare`](../examples/configs/compare.toml), [`baseline`](../examples/configs/baseline.toml), and
+[`monitor`](../examples/configs/monitor.toml). `pip install` doesn't include them, so copy the one you
+need and change the file and column names to match your data.
 
 ## Output and privacy
 

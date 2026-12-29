@@ -43,6 +43,11 @@ by horizon matrix containing `P(T > horizon)`. A DataFrame must use the score in
 columns exactly equal to the declared horizons. Probabilities must be finite, lie in `[0, 1]`, and
 must not increase at later horizons.
 
+In this example, `evaluation` and `development` are DataFrames with one row per account.
+`development` is the earlier reference sample. `predicted_survival` comes from your own survival
+model: it has the same index as `evaluation` and one column per horizon, named `30`, `60`, and `90`.
+Leave that argument out if you only have a risk score.
+
 ```python
 from proxyscore import assess_survival_validation
 

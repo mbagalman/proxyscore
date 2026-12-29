@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a contributing guide, PowerShell instructions for the command line, and descriptions of the
+  example data in each guide.
 - Added a reference page covering every public name and default threshold, shortened the README, and
   grouped the documentation index by task.
 - The `directional` verdict reason for a strong signal with unresolved issues now says "human-reviewed

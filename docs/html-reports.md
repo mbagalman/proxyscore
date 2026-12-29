@@ -4,7 +4,17 @@
 a Python environment. `AuditReport.write_html()` writes the same document to disk and returns
 the resolved output path.
 
+This example uses the synthetic dataset included with the package:
+
 ```python
+from proxyscore import ProxyAudit
+from proxyscore.datasets import make_customer_health
+
+df = make_customer_health(n=3000, seed=7).rename(
+    columns={"churned": "churned_next_quarter", "segment": "plan_tier", "month": "snapshot_month"}
+)
+indicator_columns = ["logins", "feature_depth", "support_tickets", "nps", "payment_delay_days"]
+
 report = ProxyAudit(
     indicators=df[indicator_columns],
     score=df["health_score"],
@@ -49,6 +59,8 @@ adapts to narrow screens.
 Attach the output of [`analyze_actions`](action-analysis.md) before rendering:
 
 ```python
+from proxyscore import analyze_actions
+
 actions = analyze_actions(
     score=df["health_score"],
     outcome=df["churned_next_quarter"],
