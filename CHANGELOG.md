@@ -1,18 +1,30 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-29)
+
+This version fixes errors caused by unused columns and makes the documentation easier to follow.
+Scores, checks, and verdicts are calculated the same way as in 0.2.0.
+
+### Fixes
 
 - `assess_construct_validity` and `assess_measurement_invariance` now check only the columns named in
   `constructs`. Other columns, such as text segment labels, no longer cause an error.
 - `assess_pca_loading_drift` now ignores text and other extra columns, as its guide describes.
-- Added a contributing guide, PowerShell instructions for the command line, and descriptions of the
-  example data in each guide.
+
+### Changes
+
+- The `directional` verdict reason for a strong signal with unresolved issues now says "human-reviewed
+  triage" instead of "prioritization", to match the documented meaning of the verdict. Code that
+  matches the text of `verdict_reason` may need updating.
+
+### Documentation
+
 - Added a reference page covering every public name and default threshold, shortened the README, and
   grouped the documentation index by task.
-- The `directional` verdict reason for a strong signal with unresolved issues now says "human-reviewed
-  triage" instead of "prioritization", to match the documented meaning of the verdict.
 - Documented how monitoring exit codes differ between Python and the command line, how audits
   handle very small and very large datasets, and the `PROXYSCORE_LEAK_PATTERNS` variable.
+- Added a contributing guide, PowerShell instructions for the command line, and descriptions of the
+  example data in each guide.
 
 ## 0.2.0 (2026-12-28)
 
