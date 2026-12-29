@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `assess_construct_validity` and `assess_measurement_invariance` now check only the columns named in
+  `constructs`. Other columns, such as text segment labels, no longer cause an error.
+- `assess_pca_loading_drift` now ignores text and other extra columns, as its guide describes.
 - Added a contributing guide, PowerShell instructions for the command line, and descriptions of the
   example data in each guide.
 - Added a reference page covering every public name and default threshold, shortened the README, and

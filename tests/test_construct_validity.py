@@ -191,3 +191,22 @@ def test_sample_constant_and_configuration_safeguards():
             min_within_correlation=-1.1,
             n_bootstrap=0,
         )
+
+
+def test_unnamed_columns_are_ignored_but_named_text_columns_are_rejected():
+    correlation = np.full((4, 4), 0.2)
+    correlation[:2, :2] = correlation[2:, 2:] = 0.8
+    np.fill_diagonal(correlation, 1.0)
+    data = _exact_correlated_sample(correlation)
+    constructs = {"one": ["x0", "x1"], "two": ["x3", "x2"]}
+    extra = data.assign(tier="gold", unused=np.inf, partly_missing=np.nan)
+
+    expected = assess_construct_validity(data, constructs, n_bootstrap=20)
+    result = assess_construct_validity(extra, constructs, n_bootstrap=20)
+
+    assert result.dropped_rows == 0
+    pd.testing.assert_frame_equal(result.ave, expected.ave)
+    pd.testing.assert_frame_equal(result.htmt, expected.htmt)
+    pd.testing.assert_frame_equal(result.loadings, expected.loadings)
+    with pytest.raises(TypeError, match="non-numeric columns.*tier"):
+        assess_construct_validity(extra, {"one": ["x0", "tier"], "two": ["x2", "x3"]})

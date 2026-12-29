@@ -130,7 +130,8 @@ def assess_pca_loading_drift(
     The later sample is standardized and fitted independently for diagnostic
     comparison only. Its first-component sign is aligned to the stored baseline
     loading vector before similarity and loading deltas are calculated. The
-    supplied baseline object is never fitted or mutated.
+    supplied baseline object is never fitted or mutated. Columns of ``indicators``
+    that the baseline does not use are ignored.
     """
     if not isinstance(baseline, PCAScore):
         raise TypeError("baseline must be a fitted PCAScore")
@@ -150,13 +151,16 @@ def assess_pca_loading_drift(
     ):
         raise ValueError("confidence_level must be a finite number in (0, 1)")
 
-    frame = as_indicator_frame(indicators)
-    check_unique_index(frame.index, "indicators")
-    missing_columns = [column for column in baseline.columns_ if column not in frame.columns]
+    if not isinstance(indicators, pd.DataFrame):
+        raise TypeError("indicators must be a pandas DataFrame")
+    check_unique_index(indicators.index, "indicators")
+    missing_columns = [
+        column for column in baseline.columns_ if column not in indicators.columns
+    ]
     if missing_columns:
         raise KeyError(f"current indicators are missing baseline columns: {missing_columns}")
-    selected = frame.loc[:, baseline.columns_]
-    complete = selected.dropna()
+    frame = as_indicator_frame(indicators.loc[:, baseline.columns_])
+    complete = frame.dropna()
     if len(complete) < min_sample_size:
         raise ValueError(
             f"PCA loading drift requires at least {min_sample_size} complete rows; "

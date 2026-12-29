@@ -117,6 +117,18 @@ def _normalize_constructs(
     return normalized
 
 
+def _select_construct_indicators(
+    indicators: pd.DataFrame, constructs: Mapping[str, Sequence[str]]
+) -> tuple[pd.DataFrame, dict[str, tuple[str, ...]]]:
+    """Return the validated construct columns, ignoring every other column."""
+    if not isinstance(indicators, pd.DataFrame):
+        raise TypeError("indicators must be a pandas DataFrame")
+    check_unique_index(indicators.index, "indicators")
+    normalized = _normalize_constructs(constructs, indicators.columns)
+    selected = [indicator for values in normalized.values() for indicator in values]
+    return as_indicator_frame(indicators.loc[:, selected]), normalized
+
+
 def _one_factor_loadings(values: NDArray[Any]) -> NDArray[Any]:
     correlation = np.corrcoef(values, rowvar=False)
     eigenvalues, eigenvectors = np.linalg.eigh(correlation)
@@ -225,6 +237,8 @@ def assess_construct_validity(
     model. Use a structural-equation-modeling package when inference depends on
     factor identification, correlated errors, cross-loadings, ordinal indicators,
     model fit, or latent structural paths.
+
+    Columns of ``indicators`` that no construct names are ignored.
     """
     ensure_count(min_sample_size, 3, "min_sample_size")
     ensure_count(n_bootstrap, 0, "n_bootstrap")
@@ -237,10 +251,8 @@ def assess_construct_validity(
     if confidence_level == 1:
         raise ValueError("confidence_level must be a finite number in (0, 1)")
 
-    frame = as_indicator_frame(indicators)
-    check_unique_index(frame.index, "indicators")
-    normalized = _normalize_constructs(constructs, frame.columns)
-    selected = [indicator for values in normalized.values() for indicator in values]
+    frame, normalized = _select_construct_indicators(indicators, constructs)
+    selected = list(frame.columns)
     complete = frame.loc[:, selected].dropna()
     if len(complete) < min_sample_size:
         raise ValueError(

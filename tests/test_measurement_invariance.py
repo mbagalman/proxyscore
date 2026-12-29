@@ -226,3 +226,19 @@ def test_requires_multiple_nonconstant_nonsingular_groups():
     data.loc[segments == "enterprise", "trust_1"] = 1.0
     with pytest.raises(ValueError, match="must vary within every segment"):
         assess_measurement_invariance(data, segments, CONSTRUCTS)
+
+
+def test_unnamed_columns_are_ignored_but_named_text_columns_are_rejected():
+    data, segments = _multigroup_sample()
+    extra = data.assign(tier=segments, unused=np.inf, partly_missing=np.nan)
+
+    expected = assess_measurement_invariance(data, segments, CONSTRUCTS)
+    result = assess_measurement_invariance(extra, extra["tier"], CONSTRUCTS)
+
+    assert result.dropped_rows == 0
+    pd.testing.assert_frame_equal(result.levels, expected.levels)
+    pd.testing.assert_frame_equal(result.parameters, expected.parameters)
+    with pytest.raises(TypeError, match="non-numeric columns.*tier"):
+        assess_measurement_invariance(
+            extra, segments, {**CONSTRUCTS, "value": ["value_1", "tier"]}
+        )

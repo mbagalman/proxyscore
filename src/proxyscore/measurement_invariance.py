@@ -13,8 +13,8 @@ from numpy.typing import NDArray
 from scipy.optimize import minimize
 from scipy.stats import chi2
 
-from ._utils import aligned_series, as_indicator_frame, check_unique_index, ensure_count
-from .construct_validity import _normalize_constructs
+from ._utils import aligned_series, ensure_count
+from .construct_validity import _select_construct_indicators
 
 Level = Literal["configural", "metric", "scalar", "strict"]
 _LEVELS: tuple[Level, Level, Level, Level] = (
@@ -428,6 +428,8 @@ def assess_measurement_invariance(
     continuous, approximately normal reflective indicators. Ordinal data,
     cross-loadings, correlated errors, partial invariance, robust estimators, and
     longitudinal dependence require specialized SEM software.
+
+    Columns of ``indicators`` that no construct names are ignored.
     """
     ensure_count(min_group_size, 3, "min_group_size")
     thresholds = {
@@ -443,10 +445,8 @@ def assess_measurement_invariance(
             "max_delta_srmr_strict": max_delta_srmr_strict,
         }.items()
     }
-    frame = as_indicator_frame(indicators)
-    check_unique_index(frame.index, "indicators")
-    normalized = _normalize_constructs(constructs, frame.columns)
-    selected = [indicator for values in normalized.values() for indicator in values]
+    frame, normalized = _select_construct_indicators(indicators, constructs)
+    selected = list(frame.columns)
     segment = aligned_series(segments, _SEGMENT_COLUMN, frame.index)
     combined = pd.concat([frame.loc[:, selected], segment], axis=1).dropna()
     groups = tuple(combined[_SEGMENT_COLUMN].drop_duplicates().tolist())
