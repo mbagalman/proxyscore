@@ -36,7 +36,8 @@ class OutcomeSpec:
 
     ``mature`` is a boolean mask identifying rows whose outcome window has
     closed. Immature rows are excluded from this outcome only. Use
-    :meth:`from_alignment` to retain censoring information from BR-001 output.
+    :meth:`from_alignment` to retain censoring information from
+    :func:`align_delayed_outcomes`.
     """
 
     values: Any

@@ -1,6 +1,7 @@
 # Repeatable batch monitoring
 
-BR-005 adds a storage-agnostic monitoring workflow with two explicit steps:
+Batch monitoring checks each new batch of scores against an approved baseline. It is
+storage-agnostic and has two explicit steps:
 
 1. `create_monitoring_baseline` captures validated reference state in a versioned JSON artifact.
 2. `monitor_batch` evaluates each later batch against that fixed state without refitting or
@@ -147,6 +148,11 @@ The overall run takes the most actionable state present:
 | `failure` | 2 | Stop or escalate: incompatible input, severe drift, severe volume change, excessive missingness, or material performance failure. |
 | `not_assessable` | 3 | No warning or failure exists, but required evidence such as matured outcomes is not yet available. |
 
+These are the codes from `result.exit_code` in Python. **The `proxyscore monitor` command uses
+different codes:** it exits with `1` for `not_assessable` and reserves `3` for bad input. If a
+scheduler runs the command, use the [CLI exit codes](cli.md#exit-codes). The `exit_code` field in
+the JSON result always uses the table above, so it can differ from the command's exit status.
+
 Notification delivery remains the caller's responsibility. A scheduler can branch on
 `result.exit_code`, while the JSON record provides the check-level explanation and metrics.
 
@@ -179,7 +185,8 @@ baseline = create_monitoring_baseline(
 These settings are part of the artifact, so later runs cannot silently pick up different defaults.
 PCA-specific limits cover cosine similarity, maximum loading delta, explained-variance drop,
 minimum complete rows, and bootstrap count. See
-[PCA loading-drift monitoring](pca-loading-drift.md) for defaults and interpretation.
+[PCA loading-drift monitoring](pca-loading-drift.md) for interpretation. The
+[reference](reference.md#monitoring-limits) lists every limit and its default.
 
 ## Result retention
 

@@ -165,5 +165,10 @@ or column names; analytical detail belongs in structured output files.
 | `3` | Invalid config, missing file/column, incompatible artifact, or malformed input. |
 | `4` | Unexpected internal error at the process boundary. |
 
+For `monitor`, these codes differ from `result.exit_code` in the Python API and from the `exit_code`
+field in the JSON result. Those use `3` for not-yet-assessable evidence, while the command uses
+`1` for that case and `3` for bad input. See
+[monitoring alert states](monitoring.md#alert-states-and-exit-codes).
+
 Schedulers should retain the JSON result before branching on the exit code. Exit status is a
 compact routing signal, not a substitute for the check-level explanation.

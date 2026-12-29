@@ -15,13 +15,12 @@ authoritative?** This guide is about answering that question rigorously.
 
 It is deliberately broader than the `proxyscore` library. The goal is to give you a complete
 mental model of the proxy-metric lifecycle — drawn from psychometrics, econometrics, and modern
-ML monitoring — and then to show, honestly, **where the tool already helps, where you should
-reach for a specialized package, and what is still on the roadmap.** Throughout, you'll see
+ML monitoring — and then to show, honestly, **where the tool already helps and where you
+should reach for a specialized package.** Throughout, you'll see
 callouts:
 
 > 🔧 **In proxyscore:** a check the library performs today.
 > 🧭 **Use a specialized tool:** something outside this library's scope.
-> 🚧 **On the roadmap:** planned, not yet implemented.
 
 For runnable, hands-on usage, see the [Getting started guide](getting-started.md). This
 document is the *why* behind it.

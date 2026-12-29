@@ -1,7 +1,7 @@
 # Governance and reproducibility manifests
 
-BR-008 adds a typed governance context and generated manifest so audit and monitoring artifacts
-can be approved, reproduced, and reviewed without exposing raw rows or secrets.
+A typed governance context and generated manifest let audit and monitoring artifacts
+be approved, reproduced, and reviewed without exposing raw rows or secrets.
 
 ## Governance context
 

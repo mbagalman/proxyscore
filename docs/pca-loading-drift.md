@@ -61,7 +61,7 @@ not implied by these intervals.
 ## Batch-monitoring integration
 
 `create_monitoring_baseline` already persists fitted PCA means, standard deviations, loadings, and
-explained variance. When `monitor_batch` restores a `PCAScore`, it now adds a
+explained variance. When `monitor_batch` restores a `PCAScore`, it adds a
 `pca_loading_drift` check and a per-indicator detail table automatically. Composite and externally
 scored baselines do not receive an irrelevant PCA check.
 

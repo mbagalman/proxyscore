@@ -8,8 +8,7 @@ the dataset that ships with the package. The "bring your own data" snippets in s
 are templates: they use placeholder variables (`mydf`, `X`, `s`, `y`) you'd replace with
 your own.
 
-If you just want the API surface at a glance, the [README](../README.md) has terse
-reference snippets. This guide is the slower, narrative version that teaches *interpretation* —
+If you just want the API surface at a glance, see the [reference](reference.md). This guide is the slower, narrative version that teaches *interpretation* —
 the part that actually trips people up.
 
 > **Prerequisites**
@@ -60,7 +59,7 @@ report = ProxyAudit(
     period=df["month"],
 ).run()
 
-print(report.summary())
+print(report.summary().to_string(index=False))
 ```
 
 ```text
@@ -87,7 +86,7 @@ print(report.verdict)
 
 print(report.verdict_reason)
 # strong downstream signal, but with warnings (indicators). Suitable for dashboards
-# and prioritization; resolve these before automating decisions on it.
+# and human-reviewed triage; resolve these before automating decisions on it.
 ```
 
 There are exactly three possible verdicts, and the difference between them is *what they
@@ -95,8 +94,8 @@ license you to do*:
 
 | Verdict | What it means | What you can do with the score |
 | --- | --- | --- |
-| **`decision_grade`** | Strong validated signal, no failures, no unresolved warnings, and every *supplied* check was assessable. | A strong candidate for per-record decisions (prioritization queues, automated alerts, account actions) within the validated scope — but not an automatic green light (see the caveat below). |
-| **`directional`** | Real but moderate signal, *or* a strong signal with unresolved warnings or unassessable supplied checks. | Read trends and dashboards; rank and triage. **Not** safe for automated per-record action. |
+| **`decision_grade`** | Strong validated signal, no failures, no unresolved warnings, and every *supplied* check was assessable. | A strong candidate for automated per-record decisions (automated alerts, account actions) within the validated scope — but not an automatic green light (see the caveat below). |
+| **`directional`** | Real but moderate signal, *or* a strong signal with unresolved warnings or unassessable supplied checks. | Read trends and dashboards; rank records for human-reviewed triage. **Not** safe for automated per-record action. |
 | **`not_validated`** | A check failed, or there was no outcome to validate against. | Treat the score as an untested hypothesis, not a measurement. |
 
 > **What `decision_grade` does *not* establish.** The audit confirms that the score carries
@@ -151,7 +150,7 @@ report["indicators"].notes         # caveats and how to read the result
 ### indicators — are the inputs healthy?
 
 ```python
-print(report["indicators"].details)
+print(report["indicators"].details.to_string(index=False))
 ```
 
 ```text
@@ -227,7 +226,8 @@ base rate (`lift` ≈ 2.3):
 
 ```python
 from proxyscore import lift_table
-lift_table(df["health_score"], df["churned"], n_bands=10, ascending=True)
+lift = lift_table(df["health_score"], df["churned"], n_bands=10, ascending=True)
+print(lift.to_string(index=False))
 ```
 
 Band boundaries never split equal scores. If ties cross a requested quantile boundary, the table
@@ -260,7 +260,7 @@ is suspicious — we'll see a failure in the next section.
 ### segments — does the score mean the same thing for everyone?
 
 ```python
-print(report["segments"].details)
+print(report["segments"].details.to_string(index=False))
 ```
 
 ```text
@@ -477,13 +477,14 @@ validating it against an outcome (a `directional`-or-better audit confirms the d
 real, not an artifact of the indicator mix).
 
 Both constructors refuse to invent numbers from missing data: `CompositeScore` renormalizes a
-partial row over the weights actually present and returns `NaN` below a coverage floor;
+partial row over the weights actually present and returns `NaN` when less than `min_coverage` of the weight is present (default 0.5);
 `PCAScore` returns `NaN` for any incomplete row. (If you omit `score` from `ProxyAudit`
 entirely, an equal-weight z-score composite is built for you and the report says so.)
 
 ### Tightening the thresholds
 
-Every cutoff is overridable through `Thresholds`. If your use case needs a sharper bar before
+Every cutoff is overridable through `Thresholds`; the [reference](reference.md#audit-thresholds) lists them
+all with their defaults. If your use case needs a sharper bar before
 acting:
 
 ```python
@@ -496,6 +497,22 @@ strict = Thresholds(
 )
 report = ProxyAudit(indicators=X, score=s, outcome=y, thresholds=strict).run()
 ```
+
+The leakage check also flags indicator names containing words such as `churn`, `renew`, or
+`converted`. To add your own words to the default list, set the `PROXYSCORE_LEAK_PATTERNS`
+environment variable to a comma-separated list, such as `refund,offboard`, before creating the
+audit. To replace the list instead, pass `leak_name_patterns` to `Thresholds`; the environment
+variable is then ignored.
+
+### Small and very large datasets
+
+`ProxyAudit` adds a `sample_size` result to the report in two cases:
+
+- **Fewer than 100 rows:** the audit runs but adds a warning, so the verdict can't be higher than
+  `directional`. Change the minimum with `Thresholds(min_audit_rows=...)`.
+- **More than 500,000 rows:** the audit uses a random sample of 500,000 rows, with a fixed seed so
+  repeated runs match. The report states both row counts. Change the limit with
+  `Thresholds(max_audit_rows=...)`, or pass `None` to use every row.
 
 ---
 
@@ -515,11 +532,10 @@ copy-pasteable document.
 
 ## Where to go next
 
-- **[README](../README.md)** — quick reference, the "what this library deliberately is not"
-  section (how it differs from SEM packages and ML-observability tools), and the validation
-  philosophy in brief.
+- **[Reference](reference.md)** — every public function and class, and all default thresholds.
 - **[CHANGELOG](../CHANGELOG.md)** — what's in each release.
-- **Roadmap** (in the README) — what changed in 0.2.0 and what comes next.
+- **[Documentation index](README.md)** — guides to monitoring, calibration, score comparison, and
+  the other workflows.
 
 Found a rough edge or have a construct the tool handles awkwardly? Issues and contributions are
 welcome.
