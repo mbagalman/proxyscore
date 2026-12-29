@@ -139,7 +139,8 @@ Planned improvements:
 
 See the [changelog](https://github.com/mbagalman/proxyscore/blob/main/CHANGELOG.md) for what each release added.
 
-Contributions and issue reports are welcome.
+Contributions and issue reports are welcome. See
+[CONTRIBUTING](https://github.com/mbagalman/proxyscore/blob/main/CONTRIBUTING.md) to get started.
 
 ## License
 

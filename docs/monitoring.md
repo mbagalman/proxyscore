@@ -15,7 +15,11 @@ can consume.
 
 Create the baseline from the development or approved reference sample. A fitted
 `CompositeScore` or `PCAScore` can be included so later batches can be scored from indicators
-without refitting:
+without refitting.
+
+In these examples, `reference` is the approved sample and `july` is a later batch. Both are DataFrames
+with one row per account and the numeric columns in `indicator_columns`, here
+`["usage", "depth", "tickets"]`. `churned_next_quarter` is `1` if the account churned, otherwise `0`.
 
 ```python
 from proxyscore import CompositeScore, create_monitoring_baseline
@@ -90,7 +94,9 @@ print(result.to_markdown())
 Saving each result under its batch ID creates an append-only monitoring history without tying the
 library to a database, object store, scheduler, or cloud vendor.
 
-For an externally generated score:
+If another system produces the score, both `reference` and `july` also need a score column, here
+`health_score`. Create the baseline with `score=reference["health_score"]`, then pass each batch's
+scores:
 
 ```python
 result = monitor_batch(

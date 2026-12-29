@@ -9,6 +9,10 @@ forming one complete-case sample or averaging unlike metrics.
 
 Each `OutcomeSpec` declares the outcome values and their interpretation:
 
+In this example, `df` has one row per account and `indicator_columns` lists its numeric indicator
+columns. `churned_in_90d` is `0` or `1`, and `expansion_revenue_180d` is an amount. The two
+`*_window_closed` columns are `True` once enough time has passed to know that outcome.
+
 ```python
 from proxyscore import OutcomeSpec, validate_outcomes
 
@@ -62,7 +66,9 @@ excluded only from that outcome. Missing values are also counted per outcome. Th
 No intersection is taken across outcomes. For example, a missing 180-day expansion result does
 not remove that entity from a mature 30-day escalation assessment.
 
-Point-in-time alignment output can carry its censoring state directly into a specification:
+Point-in-time alignment output can carry its censoring state directly into a specification. Here
+`observations` has one row per account and scoring date, and `churn_events` has one row per churn. See
+[time-window alignment](time-window-alignment.md) for sample tables.
 
 ```python
 from proxyscore import OutcomeSpec, align_delayed_outcomes
@@ -110,7 +116,8 @@ such as `churn.downstream` and `churn.leakage`, for report templates.
 ## Compare score versions
 
 `compare_outcomes` applies the existing paired score-comparison workflow independently to each
-outcome's mature rows:
+outcome's mature rows. Here `health_v1` and `health_v2` are the two versions of the score, and `churn`
+and `expansion` are `OutcomeSpec` objects like those above, built from the same `df`:
 
 ```python
 from proxyscore import compare_outcomes

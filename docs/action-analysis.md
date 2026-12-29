@@ -9,6 +9,10 @@ specific operating policy and sample.
 
 ## Binary outcomes
 
+In these examples, `df` is your own data with one row per account: a numeric `health_score` from 0
+to 100, a `churned_next_quarter` outcome (`1` if the account churned, otherwise `0`), and a
+`plan_tier` label.
+
 ```python
 from proxyscore import analyze_actions
 
@@ -100,6 +104,9 @@ candidate = valued.recommend(
 print(candidate.statement)
 ```
 
+If no evaluated policy meets the constraints, `recommend` raises a `ValueError`. Relax a constraint or
+evaluate more policies.
+
 Binary objectives are `expected_value`, `f1`, `precision`, `recall`, and `youden_j`.
 `expected_value` requires explicit economic assumptions. The returned recommendation records
 the objective, constraints, assumptions, sample size, and a prospective-validation warning. It
@@ -119,7 +126,8 @@ a sparse or one-class segment.
 ## Continuous outcomes
 
 For continuous outcomes, action analysis reports the overall outcome mean, selected and
-unselected outcome means, and their difference:
+unselected outcome means, and their difference. Here `df` has a numeric `expansion_score`, the
+revenue gained in the following quarter, and a `region` label:
 
 ```python
 continuous = analyze_actions(

@@ -2,6 +2,9 @@
 
 This folder contains runnable examples demonstrating how to use `proxyscore`.
 
+These files aren't included when you `pip install proxyscore`. Clone the repository or copy the ones you
+need.
+
 Versioned TOML examples for the `proxyscore` CLI are in [`configs`](configs/audit.toml):
 
 - `audit.toml`

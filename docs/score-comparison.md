@@ -5,6 +5,11 @@ keeps coverage differences visible, quantifies downstream-performance uncertaint
 bootstrap, and exposes rank, band, segment, stability, and action-policy changes without reducing
 all tradeoffs to one number.
 
+Here `evaluation` has one row per account and month, with both versions of the score, a
+`churned_next_quarter` outcome (`1` if the account churned, otherwise `0`), and optional segment and
+period labels. Later examples use `old_score`, `new_score`, and `delayed_outcome` for the same three
+columns.
+
 ```python
 from proxyscore import compare_scores
 

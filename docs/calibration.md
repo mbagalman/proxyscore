@@ -16,6 +16,9 @@ The convenience workflow creates a reproducible, stratified holdout. The mapping
 the development partition and every reported metric is calculated on the disjoint evaluation
 partition:
 
+Here `df` is your own data with one row per account: a numeric `health_score` and a
+`churned_next_quarter` outcome (`1` if the account churned, otherwise `0`).
+
 ```python
 from proxyscore import fit_and_assess_calibration
 
@@ -33,7 +36,8 @@ print(calibration.to_markdown())
 ```
 
 For a time-based or otherwise externally defined split, fit and evaluate explicitly. This is
-usually preferable for production validation:
+usually preferable for production validation. `development` and `validation` are separate DataFrames
+with the same columns as `df`, such as earlier and later quarters:
 
 ```python
 from proxyscore import assess_calibration, fit_calibrator
@@ -58,7 +62,8 @@ count, and artifact version. It does not store training rows. `to_dict()`, `to_j
 
 ## Already-probabilistic inputs
 
-When a score is genuinely a probability, opt in explicitly:
+When a score is genuinely a probability, opt in explicitly. Here `validation` has a predicted
+probability from 0 to 1 and a `churned` outcome of `0` or `1`:
 
 ```python
 from proxyscore import assess_calibration

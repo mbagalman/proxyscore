@@ -34,7 +34,8 @@ workflow already uses.
 ## Audit reports
 
 Pass the context to `ProxyAudit`. The resulting `AuditReport` includes a `governance_manifest`
-and embeds a readable manifest summary in Markdown and HTML exports.
+and embeds a readable manifest summary in Markdown and HTML exports. Here `df` has one row per account
+and month, and `indicator_columns` lists its numeric indicator columns.
 
 ```python
 from proxyscore import ProxyAudit
@@ -57,7 +58,8 @@ is still created and includes warnings such as `Missing governance field: owner`
 
 ## Monitoring artifacts
 
-Monitoring baselines and run results also carry governance manifests:
+Monitoring baselines and run results also carry governance manifests. Here `reference` is the approved
+sample and `current` is a later batch with the same indicator and score columns:
 
 ```python
 from proxyscore import create_monitoring_baseline, monitor_batch
