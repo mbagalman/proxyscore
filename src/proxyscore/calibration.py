@@ -335,7 +335,8 @@ def assess_calibration(
                 float(np.mean((probability_values[sampled] - outcome_values[sampled]) ** 2))
             )
         alpha = (1 - float(confidence_level)) / 2
-        brier_lower, brier_upper = np.quantile(bootstrap_values, [alpha, 1 - alpha])
+        brier_lower = float(np.quantile(bootstrap_values, alpha))
+        brier_upper = float(np.quantile(bootstrap_values, 1 - alpha))
     else:
         brier_lower = brier_upper = float("nan")
 

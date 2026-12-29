@@ -7,17 +7,24 @@ from the implementation without a test failing.
 Covers:
 - the canonical metrics/statuses quoted in docs/getting-started.md,
 - that every ```python fence in the public docs is at least syntactically valid,
-- that every relative Markdown link in the public docs resolves to a real file.
+- that every relative Markdown link in the public docs resolves to a real file,
+- that the README quick start and the reference examples run,
+- that the reference page lists every public name and the real defaults,
+- that internal ticket IDs and planning files stay out of user-facing text.
 """
 
 from __future__ import annotations
 
+import contextlib
+import io
 import re
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
 
-from proxyscore import ProxyAudit, Status, Verdict, lift_table
+import proxyscore
+from proxyscore import MonitoringLimits, ProxyAudit, Status, Thresholds, Verdict, lift_table
 from proxyscore.datasets import make_customer_health
 
 REPO = Path(__file__).resolve().parent.parent
@@ -25,6 +32,7 @@ PUBLIC_DOCS = [
     REPO / "README.md",
     REPO / "docs" / "README.md",
     REPO / "docs" / "getting-started.md",
+    REPO / "docs" / "reference.md",
     REPO / "docs" / "proxy-metrics-guide.md",
     REPO / "docs" / "time-window-alignment.md",
     REPO / "docs" / "action-analysis.md",
@@ -40,6 +48,12 @@ PUBLIC_DOCS = [
     REPO / "docs" / "construct-validity.md",
     REPO / "docs" / "measurement-invariance.md",
     REPO / "docs" / "survival-validation.md",
+]
+USER_FACING = [
+    *PUBLIC_DOCS,
+    REPO / "CHANGELOG.md",
+    REPO / "examples" / "README.md",
+    *sorted((REPO / "src" / "proxyscore").glob("*.py")),
 ]
 IND = ["logins", "feature_depth", "support_tickets", "nps", "payment_delay_days"]
 
@@ -149,3 +163,53 @@ def test_relative_links_resolve(doc):
             continue
         resolved = (doc.parent / path_part).resolve()
         assert resolved.exists(), f"{doc.name}: broken link -> {target}"
+
+
+_INTERNAL = re.compile(r"\bBR-\d+|business-readiness-backlog|docs/internal|`internal/`|\bdev/")
+
+
+@pytest.mark.parametrize("path", USER_FACING, ids=lambda p: p.relative_to(REPO).as_posix())
+def test_no_internal_references(path):
+    """Ticket IDs and planning files belong in dev/, not in user-facing text."""
+    found = _INTERNAL.findall(path.read_text(encoding="utf-8"))
+    assert not found, f"{path.name}: internal references {found}"
+
+
+def test_readme_quick_start_runs_and_matches_output(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    text = (REPO / "README.md").read_text(encoding="utf-8")
+    shown = re.search(r"```text\n(.*?)```", text, flags=re.DOTALL)
+    assert shown is not None
+    namespace: dict = {}
+    outputs = []
+    for code in _python_fences(text):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            exec(code, namespace)
+        outputs.append(out.getvalue())
+    assert outputs[0].split() == shown.group(1).split()
+
+
+def test_reference_examples_run():
+    text = (REPO / "docs" / "reference.md").read_text(encoding="utf-8")
+    namespace: dict = {}
+    for code in _python_fences(text):
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(code, namespace)
+
+
+def test_reference_lists_every_public_name():
+    text = (REPO / "docs" / "reference.md").read_text(encoding="utf-8")
+    listed = set(re.findall(r"^\| `(\w+)` \|", text, flags=re.MULTILINE))
+    assert set(proxyscore.__all__) - listed == set()
+
+
+@pytest.mark.parametrize(
+    "config", [Thresholds(), MonitoringLimits()], ids=lambda c: type(c).__name__
+)
+def test_reference_defaults_match_code(config):
+    text = (REPO / "docs" / "reference.md").read_text(encoding="utf-8")
+    rows = dict(re.findall(r"^\| `(\w+)` \| `([^`]+)` \|", text, flags=re.MULTILINE))
+    for name, value in asdict(config).items():
+        if name == "leak_name_patterns":
+            continue
+        assert rows.get(name) == str(value), f"{name}: documented {rows.get(name)}, actual {value}"

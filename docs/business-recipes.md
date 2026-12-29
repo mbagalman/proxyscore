@@ -48,6 +48,8 @@ parquet_data = LocalParquetAdapter(
 CSV works with the base install. Parquet uses pandas' Parquet engine, so install
 `proxyscore[parquet]` or another pandas-supported engine when reading Parquet files.
 
+Print `csv_data.provenance.summary()` to see where each table came from.
+
 Database extraction should stay in application code and optional dependencies:
 
 ```python

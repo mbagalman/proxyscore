@@ -132,7 +132,7 @@ class AuditReport:
         return "\n".join(lines)
 
     def attach_action_analysis(self, analysis: ActionAnalysis) -> AuditReport:
-        """Attach BR-002 output for inclusion in rich report formats."""
+        """Attach ``analyze_actions`` output for inclusion in rich report formats."""
         from .actions import ActionAnalysis
 
         if not isinstance(analysis, ActionAnalysis):
@@ -457,7 +457,7 @@ class ProxyAudit:
             return (
                 Verdict.DIRECTIONAL,
                 f"strong downstream signal, but with {' and '.join(issues)}. "
-                f"Suitable for dashboards and prioritization; resolve these "
+                f"Suitable for dashboards and human-reviewed triage; resolve these "
                 f"before automating decisions on it.",
             )
         return (

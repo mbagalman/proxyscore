@@ -46,7 +46,7 @@ adapts to narrow screens.
 
 ## Attaching action analysis
 
-BR-002 output can be attached before rendering:
+Attach the output of [`analyze_actions`](action-analysis.md) before rendering:
 
 ```python
 actions = analyze_actions(
