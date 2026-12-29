@@ -32,7 +32,7 @@ def as_indicator_frame(indicators: pd.DataFrame) -> pd.DataFrame:
             f"indicator columns must be real-valued; complex columns: {complex_cols}"
         )
     X = indicators.astype(float)
-    inf_counts = np.isinf(X).sum()
+    inf_counts = X.isin([np.inf, -np.inf]).sum()
     inf_cols = inf_counts[inf_counts > 0]
     if len(inf_cols) > 0:
         raise ValueError(
