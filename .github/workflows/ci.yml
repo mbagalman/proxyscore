@@ -64,7 +64,7 @@ jobs:
           python -I -c "import pyarrow, sksurv"
           python -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_cli.py" \
             "$GITHUB_WORKSPACE/tests/test_survival_validation.py"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: distributions
           path: dist/
