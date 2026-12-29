@@ -19,14 +19,14 @@ statistics never revive a failed prerequisite.
 
 In this example, `survey` is a DataFrame with one row per respondent. It has a numeric column for
 each question named below, such as an agreement rating from 1 to 7, scored so that a higher number
-always means more of the construct. The `customer_tier` column holds each
-respondent's segment. Leave it out of the first argument, which accepts only numeric columns.
+always means more of the construct. The `customer_tier` column holds each respondent's
+segment. Columns that no construct names, including text columns, are ignored.
 
 ```python
 from proxyscore import assess_measurement_invariance
 
 invariance = assess_measurement_invariance(
-    survey.drop(columns="customer_tier"),
+    survey,
     segments=survey["customer_tier"],
     constructs={
         "trust": ["reliable", "transparent", "keeps_promises"],

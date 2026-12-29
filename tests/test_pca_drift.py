@@ -121,3 +121,18 @@ def test_input_and_configuration_safeguards():
         assess_pca_loading_drift(
             fitted, baseline_data, min_sample_size=20, confidence_level=1
         )
+
+
+def test_extra_columns_are_ignored_but_baseline_columns_must_be_numeric():
+    baseline_data, changed = _samples()
+    constructor = PCAScore().fit(baseline_data)
+    extra = changed.assign(tier="gold", unused=np.inf, partly_missing=np.nan)
+
+    expected = assess_pca_loading_drift(constructor, changed, n_bootstrap=20)
+    result = assess_pca_loading_drift(constructor, extra, n_bootstrap=20)
+
+    assert result.dropped_rows == 0
+    assert result.metrics() == expected.metrics()
+    pd.testing.assert_frame_equal(result.loadings, expected.loadings)
+    with pytest.raises(TypeError, match="non-numeric columns.*usage"):
+        assess_pca_loading_drift(constructor, changed.assign(usage="high"))

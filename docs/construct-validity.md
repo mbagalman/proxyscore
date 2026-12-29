@@ -13,8 +13,8 @@ formative composites whose indicators define, rather than reflect, the construct
 
 In this example, `survey` is a DataFrame with one row per respondent. It has a numeric column for
 each question named below, such as an agreement rating from 1 to 7, scored so that a higher number
-always means more of the construct. Drop any text columns, such as names or segments, before you pass
-it in.
+always means more of the construct. Columns that no construct names,
+including text columns, are ignored.
 
 ```python
 from proxyscore import assess_construct_validity

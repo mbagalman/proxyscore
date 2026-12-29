@@ -54,7 +54,8 @@ not implied by these intervals.
 ## Sample safeguards
 
 - The baseline must be a fitted `PCAScore` with columns, loadings, and explained variance.
-- Every baseline indicator must exist in the current frame; extra columns are ignored.
+- Every baseline indicator must exist in the current frame; extra columns, including text
+  columns, are ignored.
 - Inputs must be numeric and finite where observed, with a unique row index.
 - All metrics use one complete-case current sample and report dropped rows.
 - The default minimum is 100 complete rows.
